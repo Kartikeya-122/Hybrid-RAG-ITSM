@@ -12,5 +12,5 @@ def configure_logging(level: str = "INFO") -> None:
         force=True,
     )
     # Third-party HTTP clients are noisy at INFO and can echo request details.
-    for noisy in ("httpx", "httpcore", "urllib3"):
+    for noisy in ("httpx", "httpx2", "httpcore", "urllib3", "huggingface_hub"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
