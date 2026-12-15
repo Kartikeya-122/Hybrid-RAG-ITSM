@@ -15,6 +15,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Provider = Literal["gemini", "anthropic"]
 Task = Literal["generate", "judge", "verify", "escalate"]
+ChunkStrategy = Literal["fixed", "structure", "semantic"]
 
 
 class ModelRef(BaseModel, frozen=True):
@@ -44,6 +45,18 @@ class Settings(BaseSettings):
     model_judge: str = "anthropic:claude-haiku-5-5"
     model_verify: str = "anthropic:claude-haiku-5-5"
     model_escalate: str = "anthropic:claude-sonnet-5-5"
+
+    # --- ingestion / indexing ---
+    corpus_dir: Path = Path("data/corpus")
+    index_dir: Path = Path("data/index")  # chunks.jsonl + manifest per strategy
+    qdrant_path: Path = Path("data/qdrant")  # local on-disk Qdrant
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    chunk_strategy: ChunkStrategy = "structure"
+    chunk_size_words: int = 150
+    chunk_overlap_words: int = 30
+    chunk_min_words: int = 25
+    semantic_breakpoint_percentile: float = 80.0
+    dedup_threshold: float = 0.95  # cosine similarity above which a chunk is a near-duplicate
 
     budget_usd: float = 1.00
     log_level: str = "INFO"
