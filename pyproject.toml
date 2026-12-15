@@ -1,0 +1,34 @@
+[project]
+name = "hybrid-rag-itsm"
+version = "0.1.0"
+description = "Production-grade RAG over ITSM documentation: hybrid search, citations and evals"
+authors = [{ name = "Kartikeya", email = "kartikeyadevgan122@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "google-genai>=1.0",
+    "anthropic>=0.40",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["uv_build>=0.11.2,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "rag"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls a real paid API (deselected by default)"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

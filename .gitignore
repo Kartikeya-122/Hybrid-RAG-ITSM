@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Generated at runtime: rebuilt from data/corpus by the ingestion pipeline
+data/index/
+data/qdrant/
+.cache/
+*.egg-info/
+dist/
