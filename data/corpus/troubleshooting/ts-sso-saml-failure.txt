@@ -1,0 +1,13 @@
+SINGLE SIGN-ON (SAML) LOGIN FAILURES
+
+Symptom: users are redirected to the identity provider, authenticate, and come back to the instance with an error page.
+
+Common causes
+
+1. Clock skew. SAML assertions are valid for a short window. If the instance and identity provider clocks differ by more than 3 minutes the assertion is rejected with "SAML assertion not yet valid" or "expired".
+
+2. Certificate expired. The identity provider signing certificate is stored in the table sys_certificate. When it expires, assertions fail signature validation: "Signature validation failed. SAML Response rejected". Upload the new certificate and update the Single Sign-On configuration in saml2_update1_properties.
+
+3. User not found. The NameID in the assertion must match the field configured as the User Field, normally email or user_name in sys_user. If the field differs in case, enable "Auto-Create user" or fix the mapping.
+
+4. Locked out of everything. If SSO is broken and administrators cannot log in, use the local login URL with ?login=true appended to bypass SSO. Keep at least one local admin account for this reason.

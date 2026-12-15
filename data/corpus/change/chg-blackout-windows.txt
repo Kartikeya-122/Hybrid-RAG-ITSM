@@ -1,0 +1,13 @@
+BLACKOUT AND MAINTENANCE WINDOWS
+
+Blackout windows are periods in which no normal changes may be implemented, for example the last week of the financial quarter or Black Friday week. They are defined in the table cmn_schedule and applied through conflict detection on change_request.
+
+Conflict detection
+
+When a planned start date falls inside a blackout window, the change is flagged with the message "Change conflicts with a blackout schedule" and cannot move to Scheduled. The requester must pick another date or request an exception from the change manager.
+
+Maintenance windows
+
+Maintenance windows are the opposite: the agreed times when changes to a service are allowed. A change to a CI outside its maintenance window is also flagged as a conflict.
+
+Emergency changes ignore blackout windows but still need eCAB approval.

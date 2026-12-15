@@ -1,0 +1,10 @@
+<html><head><title>CMDB Basics</title></head><body>
+<h1>CMDB Basics</h1>
+<p>The Configuration Management Database stores configuration items (CIs) and the relationships between them. The root table is <code>cmdb_ci</code>, and specialised tables such as <code>cmdb_ci_server</code> and <code>cmdb_ci_appl</code> extend it.</p>
+<h2>Relationships</h2>
+<p>Relationships are rows in <code>cmdb_rel_ci</code> with a parent, a child and a type such as <i>Runs on::Runs</i> or <i>Depends on::Used by</i>. Relationships drive impact analysis for changes and event correlation.</p>
+<h2>Data quality</h2>
+<p>CMDB Health scores each CI on completeness, correctness and compliance. A CI that has not been updated by discovery in 30 days is flagged stale and may be retired.</p>
+<h2>Lifecycle</h2>
+<p>The <code>install_status</code> field records the CI state: Installed, In maintenance, Retired and so on. Retired CIs are excluded from impact analysis.</p>
+</body></html>

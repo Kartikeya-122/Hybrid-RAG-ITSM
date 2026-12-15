@@ -1,0 +1,17 @@
+SLA PAUSE CONDITIONS
+
+The clock of a task_sla record can be paused when work is genuinely blocked on someone outside the support team.
+
+Standard pause conditions for incidents
+
+- state is On Hold and hold_reason is Awaiting Caller
+- state is On Hold and hold_reason is Awaiting Vendor (only if the OLA with the vendor is tracked separately)
+
+Never pause for
+
+- Awaiting Change (the service desk still owns the outage)
+- Internal team handoffs
+
+While paused, the stage field is Paused and elapsed business time stops growing. When the condition clears, the clock resumes. The field pause_duration records total paused time.
+
+Warning: using On Hold to avoid breaches is monitored. A report lists incidents with pause_duration greater than 50 percent of the total elapsed time.

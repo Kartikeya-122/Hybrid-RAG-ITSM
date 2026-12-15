@@ -1,0 +1,10 @@
+<html><head><title>On-Call Schedules</title></head><body>
+<h1>On-Call Schedules and Rotation</h1>
+<p>On-call scheduling decides who is paged outside business hours. Rotas are stored in <code>cmn_rota</code>, with members in <code>cmn_rota_member</code> and rosters in <code>cmn_rota_roster</code>.</p>
+<h2>Escalation</h2>
+<p>If the primary on-call person does not acknowledge within 10 minutes, the system escalates to the secondary and then to the group manager. Acknowledgement happens through the mobile app or by replying to the notification.</p>
+<h2>Swapping shifts</h2>
+<p>A member can request a shift swap. Both users must approve, and the change is recorded in <code>cmn_schedule_span</code>.</p>
+<h2>Gaps</h2>
+<p>A gap in the rota leads to alerts being sent to the group manager. Use the schedule report to find days without coverage before each quarter.</p>
+</body></html>

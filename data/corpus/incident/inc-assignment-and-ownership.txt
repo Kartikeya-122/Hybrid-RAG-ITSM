@@ -1,0 +1,14 @@
+INCIDENT ASSIGNMENT AND OWNERSHIP
+
+Every incident must have an assignment group within 10 minutes of creation. The field is assignment_group. The individual owner is assigned_to.
+
+Rules of ownership
+
+1. The service desk owns an incident until it is resolved or handed to a resolver group.
+2. Handing over means setting assignment_group to the resolver group and adding a work note that explains what has already been tried.
+3. The caller is never told to contact the resolver group directly. The service desk stays the single point of contact.
+4. If an incident bounces between groups more than twice, the reassignment_count field exceeds 2 and an alert goes to the team leader.
+
+Hand-offs without work notes are the most common cause of long resolution times. Always record the troubleshooting steps taken so the next group does not repeat them.
+
+Automatic assignment is handled by assignment rules and data lookups. See the assignment rules article for details.

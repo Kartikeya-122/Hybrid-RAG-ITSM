@@ -1,0 +1,14 @@
+ITSM GLOSSARY (SAMPLE)
+
+CAB - Change Advisory Board. Group that reviews and approves normal changes.
+CI - Configuration Item. Any component managed in the CMDB.
+CMDB - Configuration Management Database.
+eCAB - Emergency CAB, a small group that approves emergency changes quickly.
+ITIL - A set of IT service management practices.
+MID Server - Management, Instrumentation and Discovery server; a proxy inside the customer network.
+MIM - Major Incident Manager.
+OLA - Operational Level Agreement between internal teams.
+RITM - Requested Item, a row in sc_req_item.
+SLA - Service Level Agreement, a time-bound commitment to a customer.
+SCTASK - Catalog task, a row in sc_task.
+UC - Underpinning Contract with an external supplier.

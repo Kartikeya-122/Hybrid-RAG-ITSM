@@ -1,0 +1,10 @@
+<html><head><title>Catalog Approval Rules</title></head><body>
+<h1>Catalog Approval Rules</h1>
+<p>Approvals on catalog items can come from an approval rule, a workflow approval activity, or a flow action. Choose one mechanism per item; mixing them creates duplicate approvals.</p>
+<h2>Manager approval</h2>
+<p>Set the approval to <i>Requested For's manager</i>. If the requested-for user has an empty <code>manager</code> field in <code>sys_user</code>, the approval cannot be generated and the RITM stays stuck in Waiting for Approval.</p>
+<h2>Group approval</h2>
+<p>With a group approval you must decide whether <b>anyone</b> or <b>everyone</b> must approve. Anyone approves the request once the first member approves.</p>
+<h2>Delegation</h2>
+<p>Approvers who are away can delegate through the <code>sys_user_delegate</code> table, with start and end dates and a choice of approvals, assignments or notifications.</p>
+</body></html>

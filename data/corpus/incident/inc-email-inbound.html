@@ -1,0 +1,10 @@
+<html><head><title>Inbound Email Actions for Incidents</title></head><body>
+<h1>Inbound Email Actions for Incidents</h1>
+<p>Users can create and update incidents by email. The platform processes each received message through inbound email actions stored in the table <code>sysevent_in_email_action</code>.</p>
+<h2>Creating an incident</h2>
+<p>An email sent to the support mailbox with no recognised watermark creates a new incident. The subject becomes <code>short_description</code>, the body becomes <code>description</code> and the sender is matched to a record in <code>sys_user</code> by email address.</p>
+<h2>Updating an incident</h2>
+<p>Replies contain a watermark such as <code>Ref:MSG0001234</code>. The watermark links the reply to the original record so the text is added to <code>comments</code> and not to a new incident.</p>
+<h2>Unknown senders</h2>
+<p>If the sender has no matching user, the email is placed in the <b>Skipped</b> mailbox and no incident is created. An administrator can enable guest users with the property <code>glide.email.guest.user</code>, but this is discouraged because it weakens traceability.</p>
+</body></html>
