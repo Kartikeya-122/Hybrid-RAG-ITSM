@@ -45,7 +45,8 @@ def main() -> None:
         for c in load_chunks(chunks_path(settings.index_dir, args.strategy)):
             if c.source == args.source:
                 print(
-                    f"--- chunk {c.chunk_index} | heading={c.heading!r} | {len(c.text.split())} words"
+                    f"--- chunk {c.chunk_index} | heading={c.heading!r} | page={c.page} "
+                    f"| {len(c.text.split())} words"
                 )
                 print(c.text, "\n")
     else:

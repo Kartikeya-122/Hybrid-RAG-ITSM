@@ -30,3 +30,28 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-15: Commits authored by the repo owner only
 - **Reason:** owner's explicit instruction: no co-author trailers.
 - **Consequences:** commit messages contain no attribution lines.
+
+## 2026-12-15: Synthetic ITSM corpus written for the project (40 docs, 4 formats)
+- **Alternatives:** scrape vendor docs; academic dataset.
+- **Reason:** control over specific identifiers, a planted duplicate and partial-coverage topics; no licensing or confidentiality risk.
+- **Consequences:** corpus is small (~5,500 words) and tidy, so results will look better than on real data.
+
+## 2026-12-15: Chunk size measured in whitespace words, not tokens
+- **Alternatives:** count with the embedding model's tokenizer.
+- **Reason:** model-agnostic and simple; word budgets stay well under bge-small's 512-token limit.
+- **Consequences:** a simplification. Production should count real tokens.
+
+## 2026-12-15: Title and heading prefixed to every chunk's indexed text
+- **Alternatives:** embed raw chunk text only.
+- **Reason:** gives ambiguous chunks their topic. Applied to all strategies so the comparison isolates boundaries.
+- **Consequences:** the title/heading text counts towards BM25 and embeddings; displayed text stays clean.
+
+## 2026-12-15: Qdrant (local mode) + rank_bm25, both rebuilt from chunks.jsonl
+- **Alternatives:** ChromaDB; numpy; pgvector; Elasticsearch for BM25.
+- **Reason:** Qdrant has the same API embedded and as a server (Phase 5). One saved chunk list as the single source of truth keeps indexes in sync.
+- **Consequences:** local Qdrant is brute-force exact search, not HNSW. Full rebuild per ingest (fine at this size).
+
+## 2026-12-15: Dedup by normalised hash + cosine >= 0.95, first occurrence wins
+- **Alternatives:** MinHash/LSH; survivor chosen by metadata.
+- **Reason:** simple and catches rewordings.
+- **Consequences:** survivor choice is arbitrary: the planted 2019 copy was kept and the original dropped. Production should choose by metadata.

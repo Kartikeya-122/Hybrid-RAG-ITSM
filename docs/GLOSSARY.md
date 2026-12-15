@@ -12,3 +12,19 @@ Terms are added as they are taught. Each links to the phase doc where it's expla
 | Lockfile | File recording exact versions of all dependencies for reproducible installs. | [Phase 0, Step 1](learning/phase-00-setup.md#step-1-repository-structure-and-tooling) |
 | Task routing | Choosing the model by job (generate, judge, verify) via config rather than in code. | [Phase 0, Step 2](learning/phase-00-setup.md#step-2-typed-configuration-and-secrets) |
 | Temperature | Sampling randomness of an LLM; 0 is most repeatable. | [Phase 0, Step 3](learning/phase-00-setup.md#step-3-the-llm-provider-interface) |
+| ANN (approximate nearest neighbour) | Search that finds vectors very close to a query without comparing all of them, trading a little recall for speed. | [Phase 1](learning/phase-01-ingestion.md#step-7-the-vector-database) |
+| BM25 | Keyword ranking function: rewards rare query terms, saturates term frequency, normalises for chunk length. | [Phase 1](learning/phase-01-ingestion.md#step-8-the-bm25-keyword-index-and-tokenization) |
+| Chunk | The unit of text we embed, index, retrieve and cite. | [Phase 1](learning/phase-01-ingestion.md#step-3-chunking-strategy-1-fixed-size-with-overlap) |
+| Chunk overlap | Words repeated between neighbouring chunks so boundary facts stay whole in at least one chunk. | [Phase 1](learning/phase-01-ingestion.md#step-3-chunking-strategy-1-fixed-size-with-overlap) |
+| Cosine similarity | Angle-based similarity of two vectors, ignoring length; equals dot product for unit vectors. | [Phase 1](learning/phase-01-ingestion.md#step-6-embeddings-and-vector-similarity) |
+| Dense retrieval | Search by embedding similarity (meaning). | [Phase 1](learning/phase-01-ingestion.md#step-6-embeddings-and-vector-similarity) |
+| Dot product | Sum of component-wise products; grows with vector length. | [Phase 1](learning/phase-01-ingestion.md#step-6-embeddings-and-vector-similarity) |
+| Embedding | A fixed-length vector representing the meaning of text. | [Phase 1](learning/phase-01-ingestion.md#step-6-embeddings-and-vector-similarity) |
+| HNSW | Layered neighbour-graph index used for fast approximate nearest neighbour search. | [Phase 1](learning/phase-01-ingestion.md#step-7-the-vector-database) |
+| L2 normalisation | Scaling a vector to length 1. | [Phase 1](learning/phase-01-ingestion.md#step-6-embeddings-and-vector-similarity) |
+| Near-duplicate | A chunk almost identical to another; removed before indexing. | [Phase 1](learning/phase-01-ingestion.md#step-9-near-duplicate-detection) |
+| Semantic chunking | Splitting where adjacent sentences' embeddings diverge (a topic shift). | [Phase 1](learning/phase-01-ingestion.md#step-5-chunking-strategy-3-semantic) |
+| Sparse retrieval | Search by exact term matching (e.g. BM25). | [Phase 1](learning/phase-01-ingestion.md#step-8-the-bm25-keyword-index-and-tokenization) |
+| Structure-aware chunking | Splitting by the document's own headings, with size guards. | [Phase 1](learning/phase-01-ingestion.md#step-4-chunking-strategy-2-structure-aware) |
+| Token | Sub-word unit models read; chunk and context limits are measured in tokens. | [Phase 1](learning/phase-01-ingestion.md#step-3-chunking-strategy-1-fixed-size-with-overlap) |
+| Vector database | A store that persists vectors with metadata and answers nearest-neighbour queries. | [Phase 1](learning/phase-01-ingestion.md#step-7-the-vector-database) |
