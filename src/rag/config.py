@@ -16,6 +16,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 Provider = Literal["gemini", "anthropic"]
 Task = Literal["generate", "judge", "verify", "escalate"]
 ChunkStrategy = Literal["fixed", "structure", "semantic"]
+RetrievalMode = Literal["hybrid", "dense", "sparse"]
 
 
 class ModelRef(BaseModel, frozen=True):
@@ -57,6 +58,16 @@ class Settings(BaseSettings):
     chunk_min_words: int = 25
     semantic_breakpoint_percentile: float = 80.0
     dedup_threshold: float = 0.95  # cosine similarity above which a chunk is a near-duplicate
+
+    # --- retrieval ---
+    retrieval_mode: RetrievalMode = "hybrid"
+    candidates_k: int = 20  # how many each retriever returns before fusion
+    rrf_k: int = 60  # RRF damping constant (60 is the value from the original paper)
+    weight_dense: float = 1.0
+    weight_sparse: float = 1.0
+    rerank: bool = True
+    rerank_top_n: int = 5
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
     budget_usd: float = 1.00
     log_level: str = "INFO"

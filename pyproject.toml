@@ -39,6 +39,8 @@ addopts = "-m 'not live'"
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+# Docs quote real source snippets verbatim; formatting them would misquote the code.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
