@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Currently: Phases 0-1 (foundation, ingestion and indexing). Dashed boxes are planned.
+Updated as the system grows. Currently: Phases 0-2 (foundation, ingestion/indexing, hybrid retrieval). Dashed boxes are planned.
 
 ```mermaid
 flowchart TD
@@ -20,13 +20,23 @@ flowchart TD
         JSONL --> BM[("BM25 index<br/>sparse")]
     end
 
+    subgraph retrieval [Phase 2: retrieval, built]
+        Q["question"] --> DENSE["dense top 20<br/>cosine"]
+        Q --> SPARSE["BM25 top 20"]
+        DENSE --> RRF["RRF fusion<br/>k=60, weights"]
+        SPARSE --> RRF
+        RRF --> RR["cross-encoder rerank<br/>20 to 5"]
+        RR --> TOP["top 5 chunks + stage trace"]
+    end
+    QD --> DENSE
+    BM --> SPARSE
+
     subgraph planned [Planned phases]
-        QD --> RET["Hybrid retrieval, RRF, rerank (P2)"]:::p
-        RET --> GEN["Grounded generation + citations (P3)"]:::p
+        GEN["Grounded generation + citations (P3)"]:::p
         GEN --> API["FastAPI + Streamlit (P5)"]:::p
         EVAL["Eval suite (P4)"]:::p
     end
-        BM --> RET
+    TOP --> GEN
     GEN -.uses.-> ROUTER
     classDef p stroke-dasharray: 5 5;
 ```
@@ -38,3 +48,4 @@ flowchart TD
 
 - **ingestion**: loaders normalise formats to `Document`; chunkers produce `Chunk`; the pipeline embeds, deduplicates, and writes both indexes from one chunk list.
 - **indexing**: embedder (local model behind an interface), Qdrant vector store, BM25 index.
+- **retrieval**: `HybridRetriever` runs dense and/or sparse search, fuses with RRF, reranks with a cross-encoder, and records every stage in a trace (debug mode, future UI). Modes: hybrid, dense, sparse.

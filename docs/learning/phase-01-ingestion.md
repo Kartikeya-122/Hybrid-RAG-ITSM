@@ -211,8 +211,14 @@ The merge rule (`structure.py`) folds a tiny section into the previous one only 
 ```python
 if merged and word_count(s.text) < self.min_words \
         and word_count(merged[-1].text) + word_count(s.text) <= self.max_words:
-    ... merged[-1] = prev.model_copy(update={"text": f"{prev.text}\n\n{label}{s.text}"})
+    ...
+    headings = " / ".join(h for h in (prev.heading, s.heading) if h) or None
+    merged[-1] = prev.model_copy(
+        update={"text": f"{prev.text}\n\n{label}{s.text}", "heading": headings}
+    )
 ```
+
+**Fixed in Phase 2:** the first version kept only the *first* heading of a merged chunk. A Phase 2 debug run for the query `HTTP 429` returned a chunk labelled `HTTP 403 Forbidden` that actually also contained the 429 and 404 sections. Retrieval was right, but the label (and so any future citation) was misleading. Merged chunks now carry every heading: `HTTP 403 Forbidden / HTTP 429 Too Many Requests / HTTP 404 on a Table API call`.
 
 Real results: 123 chunks (120 after dedup), average **43 words**, median 34, minimum 10, maximum 147. Honest observation: that is far below the 150-word cap. Our articles are short with many small sections, so structure-aware chunks are small. That has a cost: very small chunks can lack context, and (Phase 4) we will see whether that hurts or helps. 83 of the 120 kept chunks carry a heading; the rest come from text before the first heading, PDFs, or files with no headings.
 

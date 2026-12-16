@@ -55,3 +55,20 @@ One entry per decision. Newest at the bottom.
 - **Alternatives:** MinHash/LSH; survivor chosen by metadata.
 - **Reason:** simple and catches rewordings.
 - **Consequences:** survivor choice is arbitrary: the planted 2019 copy was kept and the original dropped. Production should choose by metadata.
+
+## 2026-12-16: Fuse dense and sparse with RRF (k=60, weights 1.0/1.0)
+- **Alternatives:** weighted sum of raw scores; min-max normalised sum; learned fusion.
+- **Reason:** cosine and BM25 scores are on unrelated, query-dependent scales; RRF needs no calibration.
+- **Consequences:** loses score-gap information. Weights stay configurable; change only on eval evidence.
+
+## 2026-12-16: Cross-encoder reranking of 20 candidates down to 5
+- **Alternatives:** no reranking; hosted rerank API; LLM reranker.
+- **Reason:** local, free, more precise than bi-encoder similarity.
+- **Consequences:** ~1,060 ms per query on CPU vs ~36 ms without (measured). Can be switched off with `RERANK=false`. One observed case where it demoted the correct chunk; Phase 4 decides on evidence.
+
+## 2026-12-16: Merged structure chunks carry all their headings
+- **Reason:** debug mode showed a chunk labelled `HTTP 403 Forbidden` that also contained the `HTTP 429` section, which would mislabel citations.
+- **Consequences:** headings like `A / B / C`; indexed text includes all of them.
+
+## 2026-12-16: Ruff excludes docs/
+- **Reason:** ruff formats Python blocks inside Markdown, which altered quoted source snippets.
