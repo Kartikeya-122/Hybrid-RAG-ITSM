@@ -45,7 +45,8 @@ def test_structure_chunker_keeps_headings_and_merges_tiny_sections():
         Section(heading="Second", text=big),
     )
     chunks = get_chunker("structure", s).chunk(doc)
-    assert [c.heading for c in chunks] == ["First", "Second"]  # Tiny folded into First
+    # Tiny is folded into First, and the merged chunk is labelled with BOTH headings
+    assert [c.heading for c in chunks] == ["First / Tiny", "Second"]
     assert "short bit" in chunks[0].text
 
 

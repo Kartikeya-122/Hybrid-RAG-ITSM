@@ -24,7 +24,13 @@ class StructureChunker:
             ):
                 prev = merged[-1]
                 label = f"{s.heading}\n" if s.heading else ""
-                merged[-1] = prev.model_copy(update={"text": f"{prev.text}\n\n{label}{s.text}"})
+                # The merged chunk must carry EVERY heading it contains. Keeping only
+                # the first one mislabels it ('HTTP 403' for a chunk that also
+                # covers 'HTTP 429'), which later produces misleading citations.
+                headings = " / ".join(h for h in (prev.heading, s.heading) if h) or None
+                merged[-1] = prev.model_copy(
+                    update={"text": f"{prev.text}\n\n{label}{s.text}", "heading": headings}
+                )
             else:
                 merged.append(s)
         return merged
