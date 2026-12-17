@@ -6,7 +6,7 @@ from rag.llm.pricing import estimate_cost
 
 
 def make_router(settings, fake, **kw):
-    return LLMRouter(settings, providers={"gemini": fake, "anthropic": fake}, **kw)
+    return LLMRouter(settings, providers={"ollama": fake, "gemini": fake, "anthropic": fake}, **kw)
 
 
 def test_routes_task_to_configured_model(settings):
@@ -44,6 +44,16 @@ def test_tasks_on_the_same_model_share_the_cache(settings):
     router.complete("generate", LLMRequest(prompt="same"))
     assert router.complete("judge", LLMRequest(prompt="same")).cached
     assert len(fake.calls) == 1
+
+
+def test_local_models_cost_nothing(settings):
+    # The fake reports tokens; an ollama route must still be priced at $0,
+    # not at the pessimistic fallback for unknown model names.
+    settings.model_generate = "ollama:qwen2.5:7b"
+    router = make_router(settings, FakeProvider("hi"))
+    assert router.complete("generate", LLMRequest(prompt="x")).cost_usd == 0.0
+    settings.model_generate = "gemini:mystery-model"
+    assert router.complete("generate", LLMRequest(prompt="y" * 400)).cost_usd > 0.0
 
 
 def test_budget_guard_stops_spending(settings):

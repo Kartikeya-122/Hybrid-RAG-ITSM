@@ -28,7 +28,9 @@ class SentenceTransformerEmbedder:
     def __init__(self, model_name: str) -> None:
         from sentence_transformers import SentenceTransformer  # heavy import, keep lazy
 
-        self._model = SentenceTransformer(model_name)
+        from rag.hf import load_cached
+
+        self._model = load_cached(SentenceTransformer, model_name)
         self._query_prefix = BGE_QUERY_PREFIX if "bge" in model_name.lower() else ""
         self.dim = int(self._model.get_embedding_dimension())
 

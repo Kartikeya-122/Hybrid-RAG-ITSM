@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Provider = Literal["gemini", "anthropic"]
+Provider = Literal["ollama", "gemini", "anthropic"]
 Task = Literal["generate", "judge", "verify", "escalate"]
 ChunkStrategy = Literal["fixed", "structure", "semantic"]
 RetrievalMode = Literal["hybrid", "dense", "sparse"]
@@ -42,15 +42,15 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
 
-    model_generate: str = "gemini:gemini-3.5-flash-lite"
-    # All-Gemini defaults: the project currently has no Anthropic key. Using the
-    # same model family to write AND check answers is a known weakness (it
-    # tends to be lenient with itself) - see DECISIONS.md, Phase 3.
-    # The checker is deliberately a step stronger than the writer.
-    # Gemini 2.5 models were retired for new API users (404) in Dec 2026.
-    model_judge: str = "gemini:gemini-3.5-flash"
-    model_verify: str = "gemini:gemini-3.5-flash"
-    model_escalate: str = "gemini:gemini-3.8-flash"
+    # Local-first (Ollama). Gemini was the Phase 3 default, but its checker models
+    # were often overloaded (503/504) during Phase 4 and 2.5 models were retired,
+    # so the project moved to local models - see DECISIONS.md, Phase 4.
+    # The checker is a different model family from the writer, so it is less
+    # likely to be lenient with mistakes it would make itself.
+    model_generate: str = "ollama:qwen2.5:7b"
+    model_judge: str = "ollama:llama3.1:8b"
+    model_verify: str = "ollama:llama3.1:8b"
+    model_escalate: str = "ollama:llama3.1:8b"
 
     # --- ingestion / indexing ---
     corpus_dir: Path = Path("data/corpus")
@@ -88,6 +88,11 @@ class Settings(BaseSettings):
     # waits and no overall limit, which froze a Phase 4 eval run for 10+ minutes.
     llm_timeout_s: float = 90.0  # per HTTP attempt
     llm_max_attempts: int = 3  # total tries on 429/5xx before LLMError
+
+    # Ollama (local models)
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_timeout_s: float = 300.0  # covers loading a model into the GPU on first use
+    ollama_num_ctx: int = 8192  # context window in tokens; Ollama's default is too small
 
     budget_usd: float = 1.00
     log_level: str = "INFO"

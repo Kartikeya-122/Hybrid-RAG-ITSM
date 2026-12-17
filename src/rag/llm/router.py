@@ -37,7 +37,14 @@ class LLMRouter:
 
     def _provider(self, name: str) -> LLMProvider:
         if name not in self._providers:  # build real providers lazily, only when needed
-            if name == "gemini":
+            if name == "ollama":
+                from rag.llm.ollama import OllamaProvider
+
+                s = self._settings
+                self._providers[name] = OllamaProvider(
+                    s.ollama_base_url, s.ollama_timeout_s, s.ollama_num_ctx
+                )
+            elif name == "gemini":
                 from rag.llm.gemini import GeminiProvider
 
                 s = self._settings
@@ -72,9 +79,13 @@ class LLMRouter:
             )
 
         resp = self._provider(ref.provider).complete(ref.model, request)
-        resp = resp.model_copy(
-            update={"cost_usd": estimate_cost(ref.model, resp.input_tokens, resp.output_tokens)}
+        # Local models cost nothing per token; cloud ones are priced from the table.
+        cost = (
+            0.0
+            if ref.provider == "ollama"
+            else estimate_cost(ref.model, resp.input_tokens, resp.output_tokens)
         )
+        resp = resp.model_copy(update={"cost_usd": cost})
         self.spent_usd += resp.cost_usd
         log.info("llm task=%s model=%s cost=$%.5f", task, ref, resp.cost_usd)
 

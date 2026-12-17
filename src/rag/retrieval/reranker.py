@@ -15,7 +15,9 @@ class CrossEncoderReranker:
     def __init__(self, model_name: str) -> None:
         from sentence_transformers import CrossEncoder  # heavy, keep lazy
 
-        self._model = CrossEncoder(model_name, max_length=512)
+        from rag.hf import load_cached
+
+        self._model = load_cached(CrossEncoder, model_name, max_length=512)
 
     def score(self, query: str, chunks: list[Chunk]) -> list[float]:
         if not chunks:

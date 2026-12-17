@@ -216,7 +216,11 @@ class ByRole(LLMProvider):
 
 
 def test_evaluate_item_end_to_end_with_fakes(settings):
-    router = LLMRouter(settings, providers={"gemini": ByRole()}, use_cache=False)
+    router = LLMRouter(
+        settings,
+        providers=dict.fromkeys(["ollama", "gemini", "anthropic"], ByRole()),
+        use_cache=False,
+    )
     answerer = Answerer(settings, Stub(), router)
     golden = item(sources=["inc.md"], evidence=["close after 3 days"])
     r = evaluate_item(answerer, router, golden)

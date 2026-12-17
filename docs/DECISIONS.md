@@ -106,3 +106,16 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-17: Vendor errors normalised to LLMError; budget errors are not caught
 - **Reason:** a live "server disconnected" crashed a run. The answerer now refuses with `generation_failed` (or leaves claims unverified during verification).
 - **Consequences:** callers never import SDK exceptions. `BudgetExceeded` still propagates because it is a policy stop.
+
+## 2026-12-17: Bounded timeout and retries on cloud LLM calls
+- **Reason:** overloaded Gemini models (503/504) were retried with no overall limit and froze an eval run for 10+ minutes.
+- **Consequences:** a call fails as `LLMError` after `llm_max_attempts` tries. The timeout applies per read, not to the whole call: one test call took 134.5 s with a 30 s timeout and 2 attempts.
+
+## 2026-12-17: Local-first: all LLM tasks run on Ollama (qwen2.5:7b writes, llama3.1:8b checks)
+- **Alternatives:** stay on Gemini; use one local model for everything; a smaller 3B checker.
+- **Reason:** in Phase 4 the Gemini checker models were often overloaded and the 2.5 family had been retired. An eval needs the same model to be available next month. Local models cost $0, cannot be retired, and keep internal IT documents on the machine. A different model family checks the writer, which reduces self-leniency (the Phase 3 weakness).
+- **Consequences:** smaller models, so lower quality is expected. The Phase 4 eval measures how much lower. On a 6 GB GPU only one model fits at a time: each question swaps writer and checker (about 13 s per swap, measured), and llama3.1:8b runs about 25-32% on the CPU. A warm call takes 1-2 s for a ~600-token prompt. Gemini stays available as an optional provider for a local-vs-cloud comparison. Escalation retries with the checker's model family, so an escalated answer is checked by its own family (a known weakness).
+
+## 2026-12-17: Load embedder and reranker from the local cache first
+- **Reason:** sentence-transformers asked the HuggingFace Hub for updates on every load. Building the pipeline took 181 s online and 15 s with the check skipped (measured).
+- **Consequences:** `rag.hf.load_cached` tries `local_files_only=True` and downloads only when the model is missing. A new model version upstream is not picked up automatically, which is what we want for repeatable evals.
