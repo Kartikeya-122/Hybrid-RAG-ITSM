@@ -31,13 +31,30 @@ flowchart TD
     QD --> DENSE
     BM --> SPARSE
 
+    subgraph generation [Phase 3: grounded generation, built]
+        G1{"gate 1<br/>top rerank >= 0?"}
+        G1 -- no --> IDK["I don't know<br/>+ refusal reason"]
+        G1 -- yes --> GEN["generate<br/>numbered sources, cite every sentence"]
+        GEN -- INSUFFICIENT_CONTEXT --> IDK
+        GEN --> CIT["parse claims + citations<br/>(code, free)"]
+        CIT --> VER["verify claims<br/>(LLM, fails closed)"]
+        VER -- claim failed --> ESC["retry once with<br/>escalate model"]
+        ESC --> CONF
+        VER --> CONF["confidence<br/>retrieval / support / coverage"]
+        CONF --> G2{"gate 2<br/>supported claim<br/>and conf >= 0.5?"}
+        G2 -- no --> IDK
+        G2 -- yes --> ANS["answer: supported sentences<br/>+ cited sources + confidence"]
+    end
+    TOP --> G1
+    GEN -.uses.-> ROUTER
+    VER -.uses.-> ROUTER
+
     subgraph planned [Planned phases]
-        GEN["Grounded generation + citations (P3)"]:::p
-        GEN --> API["FastAPI + Streamlit (P5)"]:::p
+        API["FastAPI + Streamlit (P5)"]:::p
         EVAL["Eval suite (P4)"]:::p
     end
-    TOP --> GEN
-    GEN -.uses.-> ROUTER
+    ANS --> API
+    IDK --> API
     classDef p stroke-dasharray: 5 5;
 ```
 
@@ -49,3 +66,4 @@ flowchart TD
 - **ingestion**: loaders normalise formats to `Document`; chunkers produce `Chunk`; the pipeline embeds, deduplicates, and writes both indexes from one chunk list.
 - **indexing**: embedder (local model behind an interface), Qdrant vector store, BM25 index.
 - **retrieval**: `HybridRetriever` runs dense and/or sparse search, fuses with RRF, reranks with a cross-encoder, and records every stage in a trace (debug mode, future UI). Modes: hybrid, dense, sparse.
+- **generation**: `Answerer` gates on retrieval strength, generates a cited answer, checks citations in code, verifies claims with a second LLM call, optionally escalates, scores confidence, and returns either a supported answer or a refusal with a reason. Depends on the retriever through a one-method protocol and on the LLM only through the router.

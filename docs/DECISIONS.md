@@ -72,3 +72,37 @@ One entry per decision. Newest at the bottom.
 
 ## 2026-12-16: Ruff excludes docs/
 - **Reason:** ruff formats Python blocks inside Markdown, which altered quoted source snippets.
+
+## 2026-12-17: All tasks on Gemini; 2.5 models replaced by 3.x
+- **Context:** only a Gemini key is available. The first live call to `gemini-2.5-flash` returned 404 "no longer available to new users", though the model list API still showed it.
+- **Decision:** generate `gemini-3.5-flash-lite`, verify/judge `gemini-3.5-flash`, escalate `gemini-3.8-flash`. Each was confirmed with a real call.
+- **Alternatives:** Anthropic for verify/judge (preferred: a different vendor checks the writer), but there is no key yet.
+- **Consequences:** the checker shares a vendor with the writer, a known self-leniency risk. Switching is one `.env` line. 3.x prices are not in `pricing.py`, so costs use the pessimistic fallback and over-state spend.
+
+## 2026-12-17: Refuse before generation when the top rerank score < 0.0
+- **Alternatives:** no gate (let the model decide); a cosine-similarity gate.
+- **Reason:** `scripts/calibrate_refusal.py` measured an in-scope min of 2.93 and an out-of-scope max of -4.65 (22 questions). The gate saves the LLM call and keeps irrelevant text away from the model.
+- **Consequences:** only valid with this reranker (the gate is skipped when reranking is off). It must be re-calibrated if the reranker changes. Relevance is not answerability: the model's `INSUFFICIENT_CONTEXT` reply is the second gate.
+
+## 2026-12-17: Citations checked in two layers: code, then one LLM verify call per answer
+- **Alternatives:** trust citations; verify per claim; NLI model; verify against all sources.
+- **Reason:** code catches invalid/missing citations for free. One batched call halves the cost vs per-claim. Showing only the cited passages tests the citation, not just the fact.
+- **Consequences:** fails closed (an unparseable or failed verifier means unverified, which means refuse). Gap sentences are not verified (a known hole).
+
+## 2026-12-17: Drop unsupported sentences, refuse if nothing factual survives or confidence < 0.5
+- **Alternatives:** refuse whenever any claim fails; show everything with warnings.
+- **Reason:** a mostly-right answer minus the wrong sentence is useful, and the wrong sentence is never shown.
+- **Consequences:** an answer can silently get shorter. The CLI reports how many sentences were dropped.
+
+## 2026-12-17: Confidence = 0.25 retrieval + 0.55 support + 0.20 coverage (heuristic)
+- **Alternatives:** the LLM's self-reported confidence; support ratio alone; a learned model.
+- **Reason:** each signal can be inspected; support is the most direct evidence.
+- **Consequences:** not a probability. Phase 4 must check calibration before the number is trusted.
+
+## 2026-12-17: Escalate once to a stronger model when any claim fails
+- **Reason:** model cascade: big-model cost only when the small model demonstrably failed.
+- **Consequences:** up to 4 LLM calls per question. Not triggered in live runs so far (covered by unit tests).
+
+## 2026-12-17: Vendor errors normalised to LLMError; budget errors are not caught
+- **Reason:** a live "server disconnected" crashed a run. The answerer now refuses with `generation_failed` (or leaves claims unverified during verification).
+- **Consequences:** callers never import SDK exceptions. `BudgetExceeded` still propagates because it is a policy stop.

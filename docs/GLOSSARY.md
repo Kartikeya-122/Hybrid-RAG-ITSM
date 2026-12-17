@@ -40,3 +40,16 @@ Terms are added as they are taught. Each links to the phase doc where it's expla
 | RRF (reciprocal rank fusion) | Merges ranked lists by summing w/(k + rank) per list. | [Phase 2](learning/phase-02-retrieval.md#step-4-reciprocal-rank-fusion) |
 | Term-frequency saturation | BM25 property: repeated terms add less and less (controlled by k1). | [Phase 2](learning/phase-02-retrieval.md#step-2-sparse-retrieval-tf-idf-and-bm25-from-first-principles) |
 | TF-IDF | Term frequency times inverse document frequency; BM25's simpler ancestor. | [Phase 2](learning/phase-02-retrieval.md#step-2-sparse-retrieval-tf-idf-and-bm25-from-first-principles) |
+| Calibration | Whether a confidence score matches reality: answers scored ~0.8 should be right ~80% of the time. | [Phase 3](learning/phase-03-generation.md#step-5-the-confidence-score) |
+| Citation verification | Checking that the source a sentence cites actually supports it, not just that the citation exists. | [Phase 3](learning/phase-03-generation.md#step-4-verifying-claims-with-an-llm) |
+| Claim | One sentence of a generated answer, checked on its own with its own citations. | [Phase 3](learning/phase-03-generation.md#step-3-parsing-citations-the-deterministic-check) |
+| Fail closed | When a safety check breaks, become more cautious (e.g. treat claims as unsupported), never less. | [Phase 3](learning/phase-03-generation.md#step-4-verifying-claims-with-an-llm) |
+| Faithfulness | Whether an answer says only what its sources say; different from being true in the world. | [Phase 3](learning/phase-03-generation.md#step-4-verifying-claims-with-an-llm) |
+| Gap statement | A "The sources do not..." sentence admitting what the sources don't cover; needs no citation. | [Phase 3](learning/phase-03-generation.md#step-3-parsing-citations-the-deterministic-check) |
+| Grounded generation | The model answers only from supplied passages, not from memorised knowledge. | [Phase 3](learning/phase-03-generation.md#step-1-the-grounded-prompt-an-answer-contract) |
+| Hallucination | A statement presented as fact that the sources do not support. | [Phase 3](learning/phase-03-generation.md#step-1-the-grounded-prompt-an-answer-contract) |
+| Logit | An unbounded model score; sigmoid maps it to 0-1. The cross-encoder outputs logits. | [Phase 3](learning/phase-03-generation.md#step-2-gate-1-refusing-before-spending-money) |
+| Model cascade | Try a cheap model first; escalate to a stronger one only when a check fails. | [Phase 3](learning/phase-03-generation.md#step-6-refusal-paths-escalation-and-failures) |
+| Refusal gate | A check that answers "I don't know" instead of continuing, e.g. top rerank score below a threshold. | [Phase 3](learning/phase-03-generation.md#step-2-gate-1-refusing-before-spending-money) |
+| Self-leniency | A model (or model family) judging its own kind of output too kindly. | [Phase 3](learning/phase-03-generation.md#step-4-verifying-claims-with-an-llm) |
+| Thinking tokens | Hidden reasoning tokens some models generate before answering; billed as output. | [Phase 3](learning/phase-03-generation.md#step-7-running-against-a-real-api-model-ids-and-cost) |
