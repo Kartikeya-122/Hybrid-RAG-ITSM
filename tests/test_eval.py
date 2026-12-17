@@ -227,3 +227,39 @@ def test_evaluate_item_end_to_end_with_fakes(settings):
     assert (r.outcome, r.correctness, r.faithfulness) == ("answered", "correct", 1.0)
     assert r.cited_docs == ["inc.md"] and r.relevant_cited == 1
     assert r.llm_calls == 3  # generate, verify, judge
+
+
+# ---------------------------------------------------------------- judge agreement
+
+
+def test_judge_labels_file_is_well_formed():
+    from rag.eval.judge_check import load_labels
+
+    rows = load_labels()
+    assert len(rows) >= 10
+    for r in rows:
+        assert len(r.label_supported) == len(r.sentences) > 0
+        assert set(r.label_correctness) <= {"correct", "partial", "incorrect"}
+
+
+def test_agreement_counts_lenient_and_harsh_errors():
+    from rag.eval.judge_check import LabelledAnswer, agreement
+
+    def row(i, corr, sup):
+        return LabelledAnswer(
+            id=i,
+            question="q",
+            reference="r",
+            sentences=["s"] * len(sup),
+            passages=[(1, "p")],
+            label_correctness=corr,
+            label_supported=sup,
+        )
+
+    rows = [row("a", ["correct"], [True, False]), row("b", ["partial", "incorrect"], [True])]
+    judged = [("correct", [True, True]), ("correct", [False])]
+    r = agreement(rows, judged)
+    assert r["correctness_agreement"] == 0.5  # b: "correct" not in partial/incorrect
+    assert (r["lenient"], r["harsh"], r["sentence_agreement"]) == (1, 1, round(1 / 3, 4))
+    assert r["unsupported_caught"] == 0 and r["unsupported_in_labels"] == 1
+    assert [d["id"] for d in r["disagreements"]] == ["a", "b"]

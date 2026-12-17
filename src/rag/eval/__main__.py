@@ -2,6 +2,10 @@
 
 uv run python -m rag.eval validate     # check the golden set against the corpus (free)
 uv run python -m rag.eval retrieval    # 3 chunkers x 4 retrieval configs (free)
+uv run python -m rag.eval answers --strategy structure --mode hybrid   # full answer eval
+uv run python -m rag.eval verifier     # does the verifier catch planted wrong numbers?
+uv run python -m rag.eval judge-check  # does the judge agree with hand labels?
+uv run python -m rag.eval report       # rebuild answers.md from saved runs
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ def main() -> None:
     ans.add_argument("--mode", choices=["hybrid", "dense", "sparse"], required=True)
     ans.add_argument("--limit", type=int, default=None, help="only the first N items (smoke test)")
     sub.add_parser("verifier")
+    sub.add_parser("judge-check")
     sub.add_parser("report")
     args = ap.parse_args()
 
@@ -84,6 +89,11 @@ def main() -> None:
         chunks = load_chunks(chunks_path(settings.index_dir, settings.chunk_strategy))
         result = run_verifier_check(settings, items, chunks)
         _write("verifier", result, verifier_markdown(result))
+    elif args.cmd == "judge-check":
+        from rag.eval.judge_check import judge_check_markdown, run_judge_check
+
+        result = run_judge_check(settings)
+        _write("judge_check", result, judge_check_markdown(result))
     elif args.cmd == "report":
         _report()
 

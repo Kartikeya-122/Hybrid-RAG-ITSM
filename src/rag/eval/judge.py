@@ -32,7 +32,7 @@ into numbered sentences, and the source PASSAGES the answer cited.
    covers at least one of them is "correct". Extra true detail is fine.
 2. faithfulness - for EACH numbered sentence, is it supported by the PASSAGES alone
    (not by the reference, not by your own knowledge)? A sentence saying the sources do not
-   cover something counts as supported.
+   cover something is supported only if the passages really do not cover it.
 
 Reply with JSON only:
 {"correctness": "correct|partial|incorrect", "reason": "one sentence",
@@ -51,15 +51,28 @@ class Judgement(BaseModel):
         return sum(self.supported) / len(self.supported) if self.supported else None
 
 
-def judge_prompt(item: GoldenItem, answer: Answer) -> str:
-    kept = [c for c in answer.claims if c.kept]
-    sentences = "\n".join(f"{i}. {c.sentence}" for i, c in enumerate(kept, 1))
-    passages = "\n\n".join(
-        f'<passage source="{s.number}">\n{s.chunk.text}\n</passage>' for s in answer.cited_sources
-    )
+def build_judge_prompt(
+    question: str, reference: str, sentences: list[str], passages: list[tuple[int, str]]
+) -> str:
+    """The judge's input, from plain text (also used by the judge-agreement check).
+
+    `passages` keep their original source numbers so citation markers like [3] in
+    the sentences still point at the right passage.
+    """
+    numbered = "\n".join(f"{i}. {s}" for i, s in enumerate(sentences, 1))
+    shown = "\n\n".join(f'<passage source="{i}">\n{p}\n</passage>' for i, p in passages)
     return (
-        f"QUESTION: {item.question}\n\nREFERENCE: {item.reference_answer}\n\n"
-        f"ANSWER SENTENCES:\n{sentences}\n\nPASSAGES:\n{passages or '(none)'}"
+        f"QUESTION: {question}\n\nREFERENCE: {reference}\n\n"
+        f"ANSWER SENTENCES:\n{numbered}\n\nPASSAGES:\n{shown or '(none)'}"
+    )
+
+
+def judge_prompt(item: GoldenItem, answer: Answer) -> str:
+    return build_judge_prompt(
+        item.question,
+        item.reference_answer,
+        [c.sentence for c in answer.claims if c.kept],
+        [(s.number, s.chunk.text) for s in answer.cited_sources],
     )
 
 

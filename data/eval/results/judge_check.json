@@ -1,0 +1,78 @@
+{
+ "run_at": "2026-12-17T12:01:25Z",
+ "judge_model": "ollama:llama3.1:8b",
+ "n_answers": 14,
+ "correctness_agreement": 0.8571,
+ "n_sentences": 22,
+ "sentence_agreement": 0.7727,
+ "lenient": 0,
+ "harsh": 5,
+ "unsupported_in_labels": 2,
+ "unsupported_caught": 2,
+ "disagreements": [
+  {
+   "id": "L01",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M01",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true,
+    false,
+    false
+   ],
+   "human_supported": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M10",
+   "judge": "partial",
+   "human": [
+    "correct",
+    "partial"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "A02",
+   "judge": "partial",
+   "human": [
+    "partial",
+    "incorrect"
+   ],
+   "judge_supported": [
+    false,
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true,
+    false
+   ]
+  }
+ ]
+}
