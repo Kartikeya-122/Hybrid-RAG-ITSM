@@ -10,6 +10,7 @@ def make_router(settings, fake, **kw):
 
 
 def test_routes_task_to_configured_model(settings):
+    settings.model_judge = "anthropic:claude-haiku-5-5"
     fake = FakeProvider("hi")
     resp = make_router(settings, fake).complete("judge", LLMRequest(prompt="x"))
     assert resp.text == "hi"
@@ -26,11 +27,23 @@ def test_identical_request_is_served_from_cache(settings):
 
 
 def test_different_task_models_do_not_share_cache(settings):
+    settings.model_judge = "anthropic:claude-haiku-5-5"
     fake = FakeProvider("hi")
     router = make_router(settings, fake)
     router.complete("generate", LLMRequest(prompt="same"))
     router.complete("judge", LLMRequest(prompt="same"))
     assert len(fake.calls) == 2
+
+
+def test_tasks_on_the_same_model_share_the_cache(settings):
+    # Same model + same request is the same answer, whichever task asked,
+    # so the second call is (correctly) free.
+    settings.model_judge = settings.model_generate
+    fake = FakeProvider("hi")
+    router = make_router(settings, fake)
+    router.complete("generate", LLMRequest(prompt="same"))
+    assert router.complete("judge", LLMRequest(prompt="same")).cached
+    assert len(fake.calls) == 1
 
 
 def test_budget_guard_stops_spending(settings):

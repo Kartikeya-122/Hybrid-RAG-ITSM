@@ -20,7 +20,7 @@ RetrievalMode = Literal["hybrid", "dense", "sparse"]
 
 
 class ModelRef(BaseModel, frozen=True):
-    """A 'provider:model' pair, e.g. 'gemini:gemini-2.5-flash'."""
+    """A 'provider:model' pair, e.g. 'gemini:gemini-3.5-flash'."""
 
     provider: Provider
     model: str
@@ -42,10 +42,15 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
 
-    model_generate: str = "gemini:gemini-2.5-flash"
-    model_judge: str = "anthropic:claude-haiku-5-5"
-    model_verify: str = "anthropic:claude-haiku-5-5"
-    model_escalate: str = "anthropic:claude-sonnet-5-5"
+    model_generate: str = "gemini:gemini-3.5-flash-lite"
+    # All-Gemini defaults: the project currently has no Anthropic key. Using the
+    # same model family to write AND check answers is a known weakness (it
+    # tends to be lenient with itself) - see DECISIONS.md, Phase 3.
+    # The checker is deliberately a step stronger than the writer.
+    # Gemini 2.5 models were retired for new API users (404) in Dec 2026.
+    model_judge: str = "gemini:gemini-3.5-flash"
+    model_verify: str = "gemini:gemini-3.5-flash"
+    model_escalate: str = "gemini:gemini-3.8-flash"
 
     # --- ingestion / indexing ---
     corpus_dir: Path = Path("data/corpus")
@@ -68,6 +73,15 @@ class Settings(BaseSettings):
     rerank: bool = True
     rerank_top_n: int = 5
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+    # --- generation (Phase 3) ---
+    # Refuse before calling the LLM when the best reranked chunk scores below
+    # this. 0.0 sits in the gap measured by scripts/calibrate_refusal.py
+    # (in-scope min 2.93, out-of-scope max -4.65). Only applies when reranking.
+    min_rerank_score: float = 0.0
+    min_confidence: float = 0.5  # refuse a drafted answer scoring below this
+    escalate_on_unsupported: bool = True  # retry with model_escalate if a claim fails
+    generation_max_tokens: int = 2048  # includes Gemini "thinking" tokens
 
     budget_usd: float = 1.00
     log_level: str = "INFO"

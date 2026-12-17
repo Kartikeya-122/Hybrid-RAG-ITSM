@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import SecretStr
 
-from rag.llm.base import LLMProvider, LLMRequest, LLMResponse
+from rag.llm.base import LLMError, LLMProvider, LLMRequest, LLMResponse
 
 
 class AnthropicProvider(LLMProvider):
@@ -19,13 +19,16 @@ class AnthropicProvider(LLMProvider):
         kwargs: dict = {}
         if request.system:
             kwargs["system"] = request.system
-        msg = self._client.messages.create(
-            model=model,
-            max_tokens=request.max_tokens,
-            temperature=request.temperature,
-            messages=[{"role": "user", "content": request.prompt}],
-            **kwargs,
-        )
+        try:
+            msg = self._client.messages.create(
+                model=model,
+                max_tokens=request.max_tokens,
+                temperature=request.temperature,
+                messages=[{"role": "user", "content": request.prompt}],
+                **kwargs,
+            )
+        except Exception as e:  # noqa: BLE001 - normalise every SDK error
+            raise LLMError(f"anthropic:{model} failed: {type(e).__name__}: {e}") from e
         text = "".join(b.text for b in msg.content if b.type == "text")
         return LLMResponse(
             text=text,

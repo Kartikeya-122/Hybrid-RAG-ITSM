@@ -22,7 +22,13 @@ def test_settings_validates_model_refs():
 
 def test_task_routing_defaults(settings):
     assert settings.model_for("generate").provider == "gemini"
-    assert settings.model_for("judge").provider == "anthropic"
+    assert settings.model_for("judge").provider == "gemini"
+    assert settings.model_for("escalate").model == "gemini-3.8-flash"
+
+
+def test_routing_can_point_a_task_at_another_provider():
+    s = Settings(_env_file=None, model_verify="anthropic:claude-haiku-5-5")
+    assert s.model_for("verify").provider == "anthropic"
 
 
 def test_secrets_are_masked(monkeypatch):
