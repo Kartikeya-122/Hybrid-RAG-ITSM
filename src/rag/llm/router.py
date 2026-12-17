@@ -40,7 +40,10 @@ class LLMRouter:
             if name == "gemini":
                 from rag.llm.gemini import GeminiProvider
 
-                self._providers[name] = GeminiProvider(self._settings.gemini_api_key)
+                s = self._settings
+                self._providers[name] = GeminiProvider(
+                    s.gemini_api_key, s.llm_timeout_s, s.llm_max_attempts
+                )
             elif name == "anthropic":
                 from rag.llm.anthropic import AnthropicProvider
 

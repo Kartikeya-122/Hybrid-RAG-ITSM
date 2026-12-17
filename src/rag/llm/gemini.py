@@ -8,12 +8,25 @@ from rag.llm.base import LLMError, LLMProvider, LLMRequest, LLMResponse
 class GeminiProvider(LLMProvider):
     name = "gemini"
 
-    def __init__(self, api_key: SecretStr | None) -> None:
+    def __init__(
+        self, api_key: SecretStr | None, timeout_s: float = 90.0, max_attempts: int = 3
+    ) -> None:
         if api_key is None:
             raise ValueError("GEMINI_API_KEY is not set")
         from google import genai  # imported lazily: keeps tests/startup fast
+        from google.genai import types
 
-        self._client = genai.Client(api_key=api_key.get_secret_value())
+        # Bounded: each attempt times out, and only transient statuses are retried.
+        http = types.HttpOptions(
+            timeout=int(timeout_s * 1000),
+            retry_options=types.HttpRetryOptions(
+                attempts=max_attempts,
+                initial_delay=2.0,
+                max_delay=20.0,
+                http_status_codes=[429, 500, 502, 503, 504],
+            ),
+        )
+        self._client = genai.Client(api_key=api_key.get_secret_value(), http_options=http)
 
     def complete(self, model: str, request: LLMRequest) -> LLMResponse:
         from google.genai import types

@@ -10,3 +10,6 @@ data/qdrant/
 .cache/
 *.egg-info/
 dist/
+
+# eval smoke runs (partial, not results)
+data/eval/results/*-smoke.json

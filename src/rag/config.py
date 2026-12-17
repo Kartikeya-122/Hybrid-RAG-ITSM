@@ -83,6 +83,12 @@ class Settings(BaseSettings):
     escalate_on_unsupported: bool = True  # retry with model_escalate if a claim fails
     generation_max_tokens: int = 2048  # includes Gemini "thinking" tokens
 
+    # --- LLM transport ---
+    # Without these the Gemini SDK retries overloaded models (503/504) with growing
+    # waits and no overall limit, which froze a Phase 4 eval run for 10+ minutes.
+    llm_timeout_s: float = 90.0  # per HTTP attempt
+    llm_max_attempts: int = 3  # total tries on 429/5xx before LLMError
+
     budget_usd: float = 1.00
     log_level: str = "INFO"
     cache_dir: Path = Path(".cache/llm")
