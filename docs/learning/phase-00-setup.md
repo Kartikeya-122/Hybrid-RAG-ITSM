@@ -2,6 +2,8 @@
 
 Phase 0 builds no RAG yet. It builds the *floor* the RAG stands on: a reproducible environment, typed configuration, a swappable LLM layer, and tests that cost nothing to run. Every later phase imports from what we build here.
 
+> **Update (Phase 4):** an `OllamaProvider` was added and is now the default for every task (`provider` can be `ollama`, `gemini` or `anthropic`). The routing idea taught here is what made that a one-adapter change: see [Phase 4, Step 8](phase-04-evaluation.md#step-8-going-local-and-the-operational-lessons).
+
 Files covered: `pyproject.toml`, `.env.example`, `.gitignore`, `Makefile`, `src/rag/config.py`, `src/rag/logging_setup.py`, `src/rag/llm/*`, `tests/*`.
 
 ---

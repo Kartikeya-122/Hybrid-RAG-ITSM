@@ -119,3 +119,30 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-17: Load embedder and reranker from the local cache first
 - **Reason:** sentence-transformers asked the HuggingFace Hub for updates on every load. Building the pipeline took 181 s online and 15 s with the check skipped (measured).
 - **Consequences:** `rag.hf.load_cached` tries `local_files_only=True` and downloads only when the model is missing. A new model version upstream is not picked up automatically, which is what we want for repeatable evals.
+
+## 2026-12-17: Chunk relevance defined by evidence quotes, not chunk IDs
+- **Alternatives:** label relevant chunk IDs per question.
+- **Reason:** each chunker cuts the text differently, so ID labels only work for one chunker. A chunk is relevant if it is from a golden source and contains a (normalised) evidence quote, which is the same rule for all three chunkers.
+- **Consequences:** evidence must be verbatim; `validate` checks it. Evidence is only changed when the corpus independently states the fact (M01), never to raise a score.
+
+## 2026-12-17: Golden set of 60 questions approved by the user
+- **Reason:** every score is measured against it, so a human checked it before any answer eval ran.
+- **Consequences:** 30 lookup, 12 multi-hop, 10 no-answer, 8 ambiguous. One answerable question is 2.4 points, so small differences are noise.
+
+## 2026-12-18: Judge checked against hand labels; split design (two calls)
+- **Alternatives:** one combined judge call; a cloud judge (Gemini made no progress in 13 minutes); qwen2.5:7b as judge (same family as the writer).
+- **Reason:** the combined judge lowered correctness whenever it doubted a sentence (exact matches like "514" graded partial). On 25 labelled answers the split design agrees with the human on 88% of correctness grades (combined 72%) and 79% of sentences (66%). On the 14 labels chosen before seeing judge behaviour, the two tie.
+- **Consequences:** 2 judge calls per answer. 1 lenient error in the labels (L08). Results record `judge_design`; `judge-check` must be re-run when the judge model or prompt changes.
+
+## 2026-12-18: "The sources do not cover X" counts as supported only if true
+- **Reason:** the free pass let a false gap sentence through (A02: the passage did say the eCAB approves).
+- **Consequences:** applies to the judge. The Phase 3 verifier still does not verify gap sentences (known hole).
+
+## 2026-12-18: Default chunker changed from structure to semantic
+- **Alternatives:** keep structure; fixed.
+- **Reason:** fixed and semantic beat structure on answer correctness (82.1 and 79.8 vs 75.0), mainly on multi-hop questions, in agreement with the retrieval eval (multi-hop Complete@5 75% vs 100%). Semantic ties with fixed but has higher citation precision (98.0 vs 93.3) and sends less than half the text per question.
+- **Consequences:** the refusal gate still holds (lowest answerable top score 1.19 > 0). Phase 3 examples in the docs were produced with structure chunks.
+
+## 2026-12-18: Eval runs keep Windows awake; infrastructure failures are re-run, not scored
+- **Reason:** the laptop slept mid-run; two calls failed and were being counted as refusals.
+- **Consequences:** failed LLM calls are never cached, so re-running a config redoes only them. Latency is measured separately with the cache off (`scripts/measure_latency.py`), because re-runs mostly hit the cache.

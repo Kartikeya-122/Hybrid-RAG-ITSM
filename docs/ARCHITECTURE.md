@@ -1,13 +1,14 @@
 # Architecture
 
-Updated as the system grows. Currently: Phases 0-2 (foundation, ingestion/indexing, hybrid retrieval). Dashed boxes are planned.
+Updated as the system grows. Currently: Phases 0-4 (foundation, ingestion/indexing, hybrid retrieval, grounded generation, evaluation). Dashed boxes are planned. All models run locally by default.
 
 ```mermaid
 flowchart TD
     ENV[".env / environment"] --> CFG["config.Settings<br/>task to model routing"]
     CFG --> ROUTER["llm.LLMRouter<br/>cache + budget guard"]
-    ROUTER --> GEM["GeminiProvider"]
-    ROUTER --> ANT["AnthropicProvider"]
+    ROUTER --> OLL["OllamaProvider (default)<br/>qwen2.5:7b, llama3.1:8b"]
+    ROUTER --> GEM["GeminiProvider (optional)"]
+    ROUTER --> ANT["AnthropicProvider (optional)"]
     ROUTER -.-> FAKE["FakeProvider (tests)"]
 
     subgraph ingest [Phase 1: ingestion, built]
@@ -49,9 +50,21 @@ flowchart TD
     GEN -.uses.-> ROUTER
     VER -.uses.-> ROUTER
 
+    subgraph evaluation [Phase 4: evaluation, built]
+        GOLD["golden.jsonl<br/>60 human-approved questions"] --> REV["retrieval eval<br/>recall@k, complete@k, MRR"]
+        GOLD --> AEV["answer eval<br/>outcome, citations (code)"]
+        AEV --> JUDGE["LLM judge, split<br/>correctness | faithfulness"]
+        LAB["judge_labels.jsonl<br/>25 hand-labelled"] --> JC["judge-check<br/>agreement, lenient vs harsh"]
+        JUDGE -.checked by.-> JC
+        VC["verifier check<br/>planted wrong numbers"]
+    end
+    TOP --> REV
+    ANS --> AEV
+    IDK --> AEV
+    JUDGE -.uses.-> ROUTER
+
     subgraph planned [Planned phases]
         API["FastAPI + Streamlit (P5)"]:::p
-        EVAL["Eval suite (P4)"]:::p
     end
     ANS --> API
     IDK --> API
@@ -67,3 +80,4 @@ flowchart TD
 - **indexing**: embedder (local model behind an interface), Qdrant vector store, BM25 index.
 - **retrieval**: `HybridRetriever` runs dense and/or sparse search, fuses with RRF, reranks with a cross-encoder, and records every stage in a trace (debug mode, future UI). Modes: hybrid, dense, sparse.
 - **generation**: `Answerer` gates on retrieval strength, generates a cited answer, checks citations in code, verifies claims with a second LLM call, optionally escalates, scores confidence, and returns either a supported answer or a refusal with a reason. Depends on the retriever through a one-method protocol and on the LLM only through the router.
+- **eval**: validates the golden set against the corpus, measures retrieval with evidence quotes (works for any chunker), runs the pipeline on every question, classifies outcomes and checks citations in code, and grades correctness and faithfulness with a local LLM judge. Two meta-checks keep the graders honest: judge agreement with hand labels, and the verifier against planted errors.

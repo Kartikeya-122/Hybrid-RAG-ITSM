@@ -53,3 +53,21 @@ Terms are added as they are taught. Each links to the phase doc where it's expla
 | Refusal gate | A check that answers "I don't know" instead of continuing, e.g. top rerank score below a threshold. | [Phase 3](learning/phase-03-generation.md#step-2-gate-1-refusing-before-spending-money) |
 | Self-leniency | A model (or model family) judging its own kind of output too kindly. | [Phase 3](learning/phase-03-generation.md#step-4-verifying-claims-with-an-llm) |
 | Thinking tokens | Hidden reasoning tokens some models generate before answering; billed as output. | [Phase 3](learning/phase-03-generation.md#step-7-running-against-a-real-api-model-ids-and-cost) |
+| Calibration | Whether a confidence label matches how often answers with that label are actually right. | [Phase 4](learning/phase-04-evaluation.md#step-4-answer-metrics-and-what-each-one-cannot-tell-you) |
+| Complete@k | Whether *all* of a question's evidence is in the top k results; what multi-hop questions need. | [Phase 4](learning/phase-04-evaluation.md#step-3-retrieval-metrics-measured-without-any-llm) |
+| Confound | A second difference between two setups that could explain the result (e.g. fixed chunks also send more text). | [Phase 4](learning/phase-04-evaluation.md#step-3-retrieval-metrics-measured-without-any-llm) |
+| Correctness | Whether an answer contains the reference answer's key facts without contradicting them. | [Phase 4](learning/phase-04-evaluation.md#step-4-answer-metrics-and-what-each-one-cannot-tell-you) |
+| Evidence quote | A short verbatim passage from a source that marks a chunk as relevant to a golden question. | [Phase 4](learning/phase-04-evaluation.md#step-2-the-golden-set-and-why-a-human-must-approve-it) |
+| Faithfulness | Share of an answer's sentences that the cited passages actually support. | [Phase 4](learning/phase-04-evaluation.md#step-4-answer-metrics-and-what-each-one-cannot-tell-you) |
+| False refusal | Saying "I don't know" to a question the corpus does answer; scored as 0 correctness. | [Phase 4](learning/phase-04-evaluation.md#step-4-answer-metrics-and-what-each-one-cannot-tell-you) |
+| Fault injection | Deliberately planting errors to test whether a safety check catches them. | [Phase 4](learning/phase-04-evaluation.md#step-6-testing-the-verifier-with-planted-errors) |
+| Golden set | A human-approved list of test questions with reference answers; the ruler for every score. | [Phase 4](learning/phase-04-evaluation.md#step-2-the-golden-set-and-why-a-human-must-approve-it) |
+| Judge agreement | How often an LLM judge's grades match human labels on the same answers. | [Phase 4](learning/phase-04-evaluation.md#step-5-llm-as-judge-and-checking-the-judge) |
+| Lenient / harsh error | A judge passing an unsupported sentence (lenient) or failing a supported one (harsh). | [Phase 4](learning/phase-04-evaluation.md#step-5-llm-as-judge-and-checking-the-judge) |
+| LLM-as-judge | Using an LLM to grade outputs where exact matching cannot work. | [Phase 4](learning/phase-04-evaluation.md#step-5-llm-as-judge-and-checking-the-judge) |
+| MRR | Mean reciprocal rank: the average of 1 / rank of the first relevant result. | [Phase 4](learning/phase-04-evaluation.md#step-3-retrieval-metrics-measured-without-any-llm) |
+| Offline / online evaluation | Testing on a fixed labelled set before release vs measuring real usage after. | [Phase 4](learning/phase-04-evaluation.md#step-1-why-evaluation-is-the-core-of-ai-engineering) |
+| Paired comparison | Comparing two configs question by question instead of only by their averages. | [Phase 4](learning/phase-04-evaluation.md#step-7-the-comparison-and-what-the-numbers-mean) |
+| Recall@k | Share of a question's evidence found in the top k results. | [Phase 4](learning/phase-04-evaluation.md#step-3-retrieval-metrics-measured-without-any-llm) |
+| Selection bias | Choosing test examples in a way that favours one answer, e.g. picking a judge's failures to test its replacement. | [Phase 4](learning/phase-04-evaluation.md#step-5-llm-as-judge-and-checking-the-judge) |
+| Model swap | Unloading one local model from GPU memory and loading another; about 13 s on this laptop. | [Phase 4](learning/phase-04-evaluation.md#step-8-going-local-and-the-operational-lessons) |

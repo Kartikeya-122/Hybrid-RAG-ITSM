@@ -30,6 +30,8 @@ Models used (set in `.env`, see Step 7 for why these):
 | verify | `gemini:gemini-3.5-flash` | checks each claim against its cited passage |
 | escalate | `gemini:gemini-3.8-flash` | one retry when a claim fails |
 
+> **Update (Phase 4):** the project now runs every task on local models through Ollama (`qwen2.5:7b` writes, `llama3.1:8b` verifies and escalates), and the default chunker is semantic. The live examples below were produced with Gemini and structure chunks; the pipeline itself did not change. Why: [Phase 4, Step 8](phase-04-evaluation.md#step-8-going-local-and-the-operational-lessons).
+
 ---
 
 ## Step 1: The grounded prompt, an answer contract

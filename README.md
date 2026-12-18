@@ -1,48 +1,77 @@
 # Hybrid-RAG-ITSM
 
-Retrieval-Augmented Generation over IT service management documentation, with hybrid (dense + BM25) search, reranking, cited answers, an honest "I don't know" path, and a repeatable evaluation suite.
+Retrieval-Augmented Generation over IT service management documentation, with hybrid (dense + BM25) search, reranking, cited answers, an honest "I don't know" path, and a repeatable evaluation suite. Runs fully locally: Ollama for the LLMs, local embedding and reranking models, local Qdrant.
 
-**Status:** Phases 0-3 complete (foundation, ingestion, hybrid retrieval, grounded generation with verified citations and refusals). Evals are not built yet. No evaluation metrics exist yet, so none are quoted here.
+**Status:** Phases 0-4 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation). Next: API, UI and Docker.
+
+## Results
+
+From `data/eval/results/` (60-question human-approved golden set: 42 answerable, 10 with no answer in the corpus, 8 ambiguous). Default config is semantic / hybrid + rerank. Writer `qwen2.5:7b`, verifier and judge `llama3.1:8b`, all local.
+
+| Config | Correctness | No-answer refused | Faithfulness | Citation precision |
+|---|---|---|---|---|
+| fixed / hybrid | 82.1 | 10/10 | 86.3 | 93.3 |
+| **semantic / hybrid (default)** | **79.8** | **10/10** | **77.2** | **98.0** |
+| structure / hybrid | 75.0 | 10/10 | 81.9 | 98.0 |
+| structure / dense | 76.2 | 10/10 | 83.7 | 98.0 |
+| structure / sparse | 76.2 | 10/10 | 80.8 | 98.0 |
+
+Read these with their error bars: one answerable question is 2.4 points, and the LLM judge agrees with human labels on 88% of correctness grades and 79% of sentence-support grades (`judge_check-split.md`). Fixed vs semantic is a tie; both beat structure on multi-hop questions. With the structure chunker, dense, sparse and hybrid give identical answers on 53-54 of 60 questions after reranking. The verifier rejects 15/16 planted wrong numbers and accepts none. Median latency is 31.6 s per question on a 6 GB laptop GPU, mostly swapping two models in and out of GPU memory. Cost is $0. Full write-up: [Phase 4 doc](docs/learning/phase-04-evaluation.md#step-7-the-comparison-and-what-the-numbers-mean).
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/). Python 3.12 is installed automatically.
+Requires [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed automatically) and [Ollama](https://ollama.com).
 
 ```bash
 uv sync
-cp .env.example .env     # then add GEMINI_API_KEY (defaults route every task to Gemini)
-make test                # 70 tests, no network or keys needed
-uv run python scripts/make_sample_pdfs.py   # only if the sample PDFs are missing
-uv run python -m rag.ingestion --strategy all   # builds indexes (downloads the embedding model on first run)
-uv run python -m rag.retrieval "HTTP 429" --debug   # every retrieval stage
-uv run python scripts/compare_modes.py "HTTP 429"   # dense vs sparse vs hybrid
-uv run python -m rag.generation "Who approves an emergency change?" --debug   # cited answer (needs key)
-uv run python scripts/calibrate_refusal.py          # where the refusal threshold comes from (no key)
+cp .env.example .env              # works as is: no API keys needed for the local setup
+ollama pull qwen2.5:7b            # writes answers
+ollama pull llama3.1:8b           # verifies claims and judges evals
+make test                         # 97 tests, no network, keys or GPU needed
+uv run python scripts/make_sample_pdfs.py        # only if the sample PDFs are missing
+uv run python -m rag.ingestion --strategy all    # builds indexes (downloads the embedding model once)
+uv run python -m rag.retrieval "HTTP 429" --debug          # every retrieval stage
+uv run python -m rag.generation "Who approves an emergency change?" --debug   # cited answer
 make lint
 ```
+
+Evaluation (results go to `data/eval/results/`):
+
+```bash
+uv run python -m rag.eval validate                         # golden set vs corpus
+uv run python -m rag.eval retrieval                        # 12 retrieval configs, no LLM, minutes
+uv run python -m rag.eval answers --strategy semantic --mode hybrid   # ~30 min uncached
+uv run python -m rag.eval judge-check                      # judge vs hand labels
+uv run python -m rag.eval verifier                         # planted wrong numbers
+uv run python scripts/measure_latency.py                   # latency with the cache off
+```
+
+LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force fresh calls. Keep a laptop plugged in during long runs (the eval command blocks Windows sleep).
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `src/rag/config.py` | Typed settings; maps tasks (`generate`, `judge`, `verify`, `escalate`) to `provider:model` |
-| `src/rag/llm/` | Provider interface, Gemini/Anthropic adapters, router with disk cache and budget guard |
+| `src/rag/llm/` | Provider interface, Ollama/Gemini/Anthropic adapters, router with disk cache and budget guard |
 | `src/rag/ingestion/` | Loaders, three chunking strategies, near-duplicate filter, pipeline |
 | `src/rag/indexing/` | Embedder, Qdrant vector store, BM25 index |
-| `data/corpus/` | 40 synthetic ITSM articles (md, txt, html, pdf) |
 | `src/rag/retrieval/` | Dense + BM25 retrieval, RRF fusion, cross-encoder reranking, debug trace |
-| `src/rag/generation/` | Grounded answers: refusal gates, citation parsing, LLM claim verification, confidence, escalation |
-| `scripts/` | `explore.py` (inspect indexes), `compare_modes.py`, `calibrate_refusal.py`, `phase3_examples.py`, `make_sample_pdfs.py` |
-| `tests/` | pytest suite; uses a fake provider, never real APIs |
+| `src/rag/generation/` | Grounded answers: refusal gates, citation parsing, claim verification, confidence, escalation |
+| `src/rag/eval/` | Golden set validation, retrieval and answer evals, LLM judge, judge-check, verifier check |
+| `data/corpus/` | 40 synthetic ITSM articles (md, txt, html, pdf) |
+| `data/eval/` | `golden.jsonl` (60 questions), `judge_labels.jsonl` (25 hand-labelled answers), `results/` |
+| `scripts/` | `explore.py`, `compare_modes.py`, `calibrate_refusal.py`, `phase3_examples.py`, `measure_latency.py`, `make_sample_pdfs.py` |
+| `tests/` | pytest suite; fakes only, never a real model |
 | `docs/learning/` | Phase-by-phase teaching docs with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `ARCHITECTURE.md` | Decision log, terms, system diagram |
 
 ## Configuration
 
-All settings come from environment variables or `.env` (git-ignored). Models are chosen per task; see `.env.example`. `BUDGET_USD` caps estimated LLM spend per run. Retrieval: `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Gemini 2.5 models return 404 for new API keys; the defaults use 3.x. Prices in `src/rag/llm/pricing.py` are estimates, so verify them against vendor pricing.
+All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL`, `OLLAMA_NUM_CTX` (8192). Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). `BUDGET_USD` caps estimated spend on cloud runs.
 
 ## Roadmap
 
-Phase 4 evaluation, 5 API/UI/Docker, 6 security, 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md).
+Phase 5 API/UI/Docker, 6 security, 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md).
 
-Known limitations: verifier and generator are both Gemini (self-leniency risk); "The sources do not..." sentences are not verified; Gemini 3.x prices are unknown, so reported costs use a pessimistic fallback.
+Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured.
