@@ -73,6 +73,7 @@ class Answer(BaseModel):
     cost_usd: float = 0.0
     llm_calls: int = 0
     error: str | None = None  # an LLM/network failure behind a generation_failed refusal
+    retrieval_mode: str = ""  # hybrid | dense | sparse, as actually used for this answer
 
     @property
     def cited_sources(self) -> list[Source]:

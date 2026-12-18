@@ -71,7 +71,10 @@ def ingest(
 
     # Both indexes are built from the SAME kept list in one pass.
     save_chunks(result.kept, chunks_path(settings.index_dir, strategy))
-    store = VectorStore(path, collection=strategy, dim=embedder.dim)
+    # A Qdrant server (settings.qdrant_url) wins over the on-disk path, except when a
+    # caller passes qdrant_path=None explicitly for an in-memory test index.
+    url = settings.qdrant_url if qdrant_path == "default" else None
+    store = VectorStore(path, collection=strategy, dim=embedder.dim, url=url)
     store.reset()
     store.upsert(result.kept, result.kept_vectors)
     store.close()

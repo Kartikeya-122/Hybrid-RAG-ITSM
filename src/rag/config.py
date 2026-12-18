@@ -57,6 +57,8 @@ class Settings(BaseSettings):
     corpus_dir: Path = Path("data/corpus")
     index_dir: Path = Path("data/index")  # chunks.jsonl + manifest per strategy
     qdrant_path: Path = Path("data/qdrant")  # local on-disk Qdrant
+    # Set to use a Qdrant server instead (Docker Compose sets http://qdrant:6333).
+    qdrant_url: str | None = None
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     # semantic since Phase 4: tied with fixed on answer correctness and ahead of structure
     # on multi-hop questions (retrieval and answer evals), with half the prompt size of
@@ -99,13 +101,27 @@ class Settings(BaseSettings):
     llm_max_attempts: int = 3  # total tries on 429/5xx before LLMError
 
     # Ollama (local models)
-    ollama_base_url: str = "http://localhost:11434"
+    # 127.0.0.1, not "localhost": on Windows "localhost" tries IPv6 (::1) first, Ollama
+    # listens on IPv4 only, and every new connection waited ~2 s to fall back (measured).
+    ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_timeout_s: float = 300.0  # covers loading a model into the GPU on first use
     ollama_num_ctx: int = 8192  # context window in tokens; Ollama's default is too small
+
+    # --- API (Phase 5) ---
+    # When set, POST /v1/ingest requires this value in the X-API-Key header.
+    # Asking questions stays open; rebuilding the indexes does not.
+    api_key: SecretStr | None = None
 
     budget_usd: float = 1.00
     log_level: str = "INFO"
     cache_dir: Path = Path(".cache/llm")
+
+    @field_validator("gemini_api_key", "anthropic_api_key", "api_key", mode="before")
+    @classmethod
+    def _blank_secret_is_unset(cls, v: object) -> object:
+        # `API_KEY=` in .env or Compose's ${API_KEY:-} gives "", which must mean
+        # "no key", not "the key is the empty string".
+        return None if isinstance(v, str) and not v.strip() else v
 
     @field_validator("model_generate", "model_judge", "model_verify", "model_escalate")
     @classmethod

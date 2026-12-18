@@ -10,7 +10,7 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
-from rag.config import Settings, Task
+from rag.config import RetrievalMode, Settings, Task
 from rag.generation.citations import parse_claims
 from rag.generation.confidence import score_confidence
 from rag.generation.models import Answer, Claim, Confidence, RefusalReason, Source
@@ -33,7 +33,7 @@ REFUSALS: dict[RefusalReason, str] = {
 
 
 class Retriever(Protocol):
-    def retrieve(self, query: str) -> RetrievalResult: ...
+    def retrieve(self, query: str, mode: RetrievalMode | None = None) -> RetrievalResult: ...
 
 
 class _Attempt(BaseModel):
@@ -65,21 +65,27 @@ class Answerer:
             close()
 
     # ------------------------------------------------------------------
-    def ask(self, question: str) -> Answer:
+    def ask(self, question: str, mode: RetrievalMode | None = None) -> Answer:
+        """Answer one question. `mode` overrides the configured retrieval mode for this
+        call only (the UI's hybrid/dense toggle); None keeps the setting."""
         s = self.settings
-        result = self.retriever.retrieve(question)
+        result = (
+            self.retriever.retrieve(question, mode=mode)
+            if mode
+            else self.retriever.retrieve(question)
+        )
         sources = [
             Source(number=i, chunk=sc.chunk, rerank_score=sc.score)
             for i, sc in enumerate(result.final, start=1)
         ]
         if not sources:
-            return self._refuse(question, "no_results", sources)
+            return self._refuse(question, "no_results", sources, result.mode)
 
         # Gate 1 - before spending money: is anything we found relevant at all?
         # Only meaningful with the cross-encoder; RRF scores aren't comparable.
         top = result.final[0].score if result.stage("reranked") else None
         if top is not None and top < s.min_rerank_score:
-            return self._refuse(question, "retrieval_weak", sources)
+            return self._refuse(question, "retrieval_weak", sources, result.mode)
 
         best = self._attempt("generate", question, sources, top)
         escalated = False
@@ -119,6 +125,7 @@ class Answerer:
             cost_usd=round(best.cost_usd, 6),
             llm_calls=best.llm_calls,
             error=best.error,
+            retrieval_mode=result.mode,
         )
 
     # ------------------------------------------------------------------
@@ -160,11 +167,14 @@ class Answerer:
             base["llm_calls"] += 1
         return _Attempt(**base, claims=claims, confidence=score_confidence(top, claims))
 
-    def _refuse(self, question: str, reason: RefusalReason, sources: list[Source]) -> Answer:
+    def _refuse(
+        self, question: str, reason: RefusalReason, sources: list[Source], mode: str = ""
+    ) -> Answer:
         return Answer(
             question=question,
             status="refused",
             text=REFUSALS[reason],
             refusal_reason=reason,
             sources=sources,
+            retrieval_mode=mode,
         )

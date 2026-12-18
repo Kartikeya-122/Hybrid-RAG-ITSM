@@ -16,6 +16,9 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "numpy>=2.5.5",
     "httpx>=0.29.0",
+    "torch>=2.15,<2.16",
+    "fastapi>=0.168.3",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [dependency-groups]
@@ -24,10 +27,25 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+ui = [
+    "httpx>=0.29.0",
+    "streamlit>=1.68.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.2,<0.12.0"]
 build-backend = "uv_build"
+
+# Containers run Linux, where PyPI's torch bundles ~3 GB of CUDA libraries. The models we
+# run in torch (bge-small, MiniLM cross-encoder) are small and fine on CPU, so Linux
+# installs the CPU-only build. Windows and macOS wheels on PyPI are already CPU builds.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.uv.build-backend]
 module-name = "rag"

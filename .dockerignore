@@ -1,0 +1,18 @@
+# Never bake secrets into an image: settings come from the environment at run time.
+.env
+.env.*
+!.env.example
+# Local state, caches and build output: rebuilt or mounted as volumes.
+.venv/
+.cache/
+data/index/
+data/qdrant/
+data/eval/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.git/
+.vscode/
+docs/
+tests/

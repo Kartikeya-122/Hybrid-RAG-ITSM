@@ -84,3 +84,24 @@ def test_ingest_is_idempotent_ids(tmp_path):
     a = Chunk.make_id("x.md", "fixed", 0)
     assert a == Chunk.make_id("x.md", "fixed", 0) != Chunk.make_id("x.md", "fixed", 1)
     assert np.isclose(np.linalg.norm(HashEmbedder().embed_query("hello world")), 1.0)
+
+
+def test_rebuild_on_disk_never_keeps_points_from_an_older_build(tmp_path):
+    # Regression: qdrant-client local mode resurrected old points after delete+recreate,
+    # so a rebuilt index silently served 4 chunks from an older build.
+    def chunk(i: int) -> Chunk:
+        return Chunk(id=f"{i:032x}", text=f"text {i}", source="a.md", title="A")
+
+    store = VectorStore(tmp_path, "c", dim=2)
+    store.reset()
+    store.upsert([chunk(1), chunk(2), chunk(3)], np.array([[1.0, 0], [0, 1.0], [1.0, 1.0]]))
+    store.close()
+
+    store = VectorStore(tmp_path, "c", dim=2)
+    store.reset()
+    store.upsert([chunk(1)], np.array([[1.0, 0]]))
+    store.close()
+
+    store = VectorStore(tmp_path, "c", dim=2)
+    assert store.count() == 1
+    store.close()

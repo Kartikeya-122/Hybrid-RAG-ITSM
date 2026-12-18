@@ -17,7 +17,7 @@ class OllamaProvider(LLMProvider):
 
     def __init__(
         self,
-        base_url: str = "http://localhost:11434",
+        base_url: str = "http://127.0.0.1:11434",
         timeout_s: float = 300.0,
         num_ctx: int = 8192,
         keep_alive: str = "10m",

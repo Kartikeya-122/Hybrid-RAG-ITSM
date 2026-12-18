@@ -1,4 +1,4 @@
-"""Dense vector index on Qdrant (local on-disk mode; same API as the server)."""
+"""Dense vector index on Qdrant: local on-disk mode, or a Qdrant server (same API)."""
 
 from __future__ import annotations
 
@@ -6,15 +6,23 @@ from pathlib import Path
 
 import numpy as np
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
+from qdrant_client.models import Distance, Filter, FilterSelector, PointStruct, VectorParams
 
 from rag.ingestion.models import Chunk
 
 
 class VectorStore:
-    def __init__(self, path: Path | None, collection: str, dim: int) -> None:
-        # path=None -> in-memory (tests). Otherwise persisted on disk.
-        self.client = QdrantClient(path=str(path)) if path else QdrantClient(":memory:")
+    def __init__(
+        self, path: Path | None, collection: str, dim: int, url: str | None = None
+    ) -> None:
+        # url -> a Qdrant server (Docker). path -> embedded, persisted on disk (one process
+        # at a time: it takes a file lock). Neither -> in-memory (tests).
+        if url:
+            self.client = QdrantClient(url=url)
+        elif path:
+            self.client = QdrantClient(path=str(path))
+        else:
+            self.client = QdrantClient(":memory:")
         self.collection, self.dim = collection, dim
 
     def reset(self) -> None:
@@ -27,6 +35,12 @@ class VectorStore:
             # COSINE: with unit vectors it equals dot product; Qdrant normalises for us.
             vectors_config=VectorParams(size=self.dim, distance=Distance.COSINE),
         )
+        # qdrant-client 1.20 local mode keeps the old points when a collection is deleted
+        # and recreated under the same name (reproduced in tests/test_indexing.py). Wipe
+        # explicitly and check, so a rebuild can never serve chunks from an older build.
+        self.client.delete(self.collection, points_selector=FilterSelector(filter=Filter()))
+        if self.count() != 0:
+            raise RuntimeError(f"collection {self.collection!r} not empty after reset")
 
     def upsert(self, chunks: list[Chunk], vectors: np.ndarray) -> None:
         points = [

@@ -36,7 +36,7 @@ class HybridRetriever:
 
         strategy = strategy or settings.chunk_strategy
         embedder = SentenceTransformerEmbedder(settings.embedding_model)
-        store = VectorStore(settings.qdrant_path, strategy, embedder.dim)
+        store = VectorStore(settings.qdrant_path, strategy, embedder.dim, settings.qdrant_url)
         bm25 = BM25Index(load_chunks(chunks_path(settings.index_dir, strategy)))
         reranker = CrossEncoderReranker(settings.reranker_model) if settings.rerank else None
         return cls(settings, embedder, store, bm25, reranker)

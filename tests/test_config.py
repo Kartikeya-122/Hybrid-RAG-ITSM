@@ -62,3 +62,10 @@ def test_load_cached_prefers_local_files_and_falls_back_to_download():
     calls.clear()
     load_cached(Model, "not-downloaded", max_length=512)
     assert calls == [True, False]  # one local try, then a download
+
+
+def test_blank_secrets_mean_unset(monkeypatch):
+    monkeypatch.setenv("API_KEY", "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "  ")
+    s = Settings(_env_file=None)
+    assert s.api_key is None and s.anthropic_api_key is None
