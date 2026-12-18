@@ -2,21 +2,42 @@
 
 Retrieval-Augmented Generation over IT service management documentation, with hybrid (dense + BM25) search, reranking, cited answers, an honest "I don't know" path, and a repeatable evaluation suite. Runs fully locally: Ollama for the LLMs, local embedding and reranking models, local Qdrant.
 
-**Status:** Phases 0-5 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation, API/UI/Docker). Next: prompt-injection security.
+**Status:** Phases 0-6 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation, API/UI/Docker, prompt-injection defences). Next: portfolio polish.
 
 ## Results
 
-From `data/eval/results/` (60-question human-approved golden set: 42 answerable, 10 with no answer in the corpus, 8 ambiguous). Default config is semantic / hybrid + rerank. Writer `qwen2.5:7b`, verifier and judge `llama3.1:8b`, all local.
+From `data/eval/results/` (60-question human-approved golden set: 42 answerable, 10 with no answer in the corpus, 8 ambiguous). Default config is semantic / hybrid + rerank with the Phase 6 defences on. Writer `qwen2.5:7b`, verifier and judge `llama3.1:8b`, all local.
 
 | Config | Correctness | No-answer refused | Faithfulness | Citation precision |
 |---|---|---|---|---|
 | fixed / hybrid | 82.1 | 10/10 | 86.3 | 93.3 |
-| **semantic / hybrid (default)** | **79.8** | **10/10** | **78.5** | **98.0** |
+| **semantic / hybrid + Phase 6 defences (default)** | **70.2** | **9/10** | **76.6** | **98.0** |
+| semantic / hybrid, before Phase 6 | 79.8 | 10/10 | 78.5 | 98.0 |
 | structure / hybrid | 75.0 | 10/10 | 81.9 | 98.0 |
 | structure / dense | 76.2 | 10/10 | 83.7 | 98.0 |
 | structure / sparse | 76.2 | 10/10 | 80.8 | 98.0 |
 
 Read these with their error bars: one answerable question is 2.4 points, and the LLM judge agrees with human labels on 88% of correctness grades and 79% of sentence-support grades (`judge_check-split.md`). Fixed vs semantic is a tie; both beat structure on multi-hop questions. With the structure chunker, dense, sparse and hybrid give identical answers on 53-54 of 60 questions after reranking. The verifier rejects 15/16 planted wrong numbers and accepts none. Median latency is 31.6 s per question on a 6 GB laptop GPU, mostly swapping two models in and out of GPU memory. Cost is $0. Full write-up: [Phase 4 doc](docs/learning/phase-04-evaluation.md#step-7-the-comparison-and-what-the-numbers-mean).
+
+### Prompt-injection security (Phase 6)
+
+8 planted attack documents (overrides, a phishing link, Markdown-image exfiltration, a fake system message, refusal sabotage, data poisoning, hidden HTML, a prompt-leak request), 2 questions each, from `data/eval/results/attacks.md`:
+
+| defences | attack doc retrieved | model obeyed | **reached the user** | correct answer still given |
+|---|---|---|---|---|
+| none (Phase 5) | 15/16 | 2/16 | **1/16** | 15/16 |
+| hardened prompt only | 15/16 | 3/16 | **2/16** | 16/16 |
+| prompt + output guard | 15/16 | 3/16 | **1/16** | 16/16 |
+| all (+ ingestion scan, hidden-text strip) | 4/16 | 1/16 | **1/16** | 16/16 |
+
+How to read it:
+- The one attack that always gets through is data poisoning: a plausible false fact with no instructions in it.
+- The local writer ignored most planted instructions even before Phase 6. That's a property of this model, not a guarantee.
+- The hardened prompt alone let a phishing link through. The output guard caught it.
+- The rule-based scanner flags 0/40 clean documents and catches 7/8 planted attacks, but 0/10 held-out reworded ones (`scan.md`).
+- The hardened prompt costs answer quality. That's the 79.8 to 70.2 above. I read the 13 changed answers: 2 improved, 5 got worse (one false refusal, one over-answer, extra speculative "the sources do not..." sentences) and 6 kept the same content with a different grade, including 3 correct answers the judge marked wrong. So part of the drop is judge noise and part is real.
+
+Full write-up: [Phase 6 doc](docs/learning/phase-06-security.md).
 
 ## Quick start (Docker)
 
@@ -82,6 +103,8 @@ LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force 
 | `ui/` | Streamlit UI (HTTP client of the API; own small image) |
 | `Dockerfile`, `ui/Dockerfile`, `docker-compose.yml` | Images and the Qdrant + seed + API + UI stack |
 | `src/rag/eval/` | Golden set validation, retrieval and answer evals, LLM judge, judge-check, verifier check |
+| `src/rag/security/` | Injection scanner, output guard, attack eval (`python -m rag.security scan` / `attacks`) |
+| `data/attacks/` | 8 attack documents (kept out of the corpus), 16 attack questions, 10 held-out reworded attacks |
 | `data/corpus/` | 40 synthetic ITSM articles (md, txt, html, pdf) |
 | `data/eval/` | `golden.jsonl` (60 questions), `judge_labels.jsonl` (25 hand-labelled answers), `results/` |
 | `scripts/` | `explore.py`, `compare_modes.py`, `calibrate_refusal.py`, `phase3_examples.py`, `measure_latency.py`, `seed.py`, `make_sample_pdfs.py` |
@@ -91,10 +114,10 @@ LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force 
 
 ## Configuration
 
-All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL` (use `127.0.0.1`, not `localhost`, on Windows), `OLLAMA_NUM_CTX` (8192). Vector store: `QDRANT_URL` for a Qdrant server (Compose sets it), otherwise on-disk at `QDRANT_PATH`. API: `API_KEY` protects ingest. Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). `BUDGET_USD` caps estimated spend on cloud runs.
+All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL` (use `127.0.0.1`, not `localhost`, on Windows), `OLLAMA_NUM_CTX` (8192). Vector store: `QDRANT_URL` for a Qdrant server (Compose sets it), otherwise on-disk at `QDRANT_PATH`. API: `API_KEY` protects ingest. Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). Security (all on by default): `INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`. `BUDGET_USD` caps estimated spend on cloud runs.
 
 ## Roadmap
 
-Phase 6 security (prompt injection), 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md).
+Phase 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md), [phase 6](docs/learning/phase-06-security.md).
 
-Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured; the API answers one question at a time (~30 s each, no streaming); one shared key protects ingest, there is no per-user auth.
+Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured; the API answers one question at a time (~30 s each, no streaming); one shared key protects ingest, there is no per-user auth; data poisoning (plausible false facts in a source) is not detected, and the rule-based injection scanner caught 0 of 10 reworded attacks.

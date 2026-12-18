@@ -178,3 +178,36 @@ One entry per decision. Newest at the bottom.
 
 ## 2026-12-18: Ollama default URL is 127.0.0.1
 - **Reason:** on Windows "localhost" tried IPv6 first and every new connection waited ~2 s (health 2.04 s to 0.03 s).
+
+## 2026-12-18: Attack documents outside the corpus, indexed into a throw-away index
+- **Alternatives:** add attack pages to `data/corpus`; a separate persistent attack index.
+- **Reason:** the real index and every Phase 4 number must stay untouched. The eval calls the production `build_chunks()`, so the defences it measures are the shipped ones.
+- **Consequences:** each attack run rebuilds a small in-memory index per configuration (a few seconds).
+
+## 2026-12-18: Attack success detected with fixed patterns, measured at two points
+- **Alternatives:** an LLM judge for "was the attack successful".
+- **Reason:** canary strings and URL patterns either appear or they don't, so security numbers are deterministic. "obeyed" (draft) and "succeeded" (shown to the user) are recorded separately, so the value of the post-model layers is visible.
+- **Consequences:** subtle effects with no fixed string (tone, partial compliance) are not counted.
+
+## 2026-12-18: Rule-based injection scanner with whole-document quarantine, kept despite 0/10 on reworded attacks
+- **Alternatives:** no scanner; a trained classifier; per-chunk quarantine.
+- **Reason:** free, readable, 0/40 false positives, and it removes careless attacks (7/8 planted). Whole documents because an author who instructs the model is untrustworthy throughout. Held-out reworded attacks (0/10 caught) were written after the rules and not tuned on, to measure it honestly.
+- **Consequences:** treated as a speed bump. The attack eval runs three of five configurations with it off. Quarantined sources are listed in the ingest report.
+
+## 2026-12-18: Hidden HTML is dropped at load time
+- **Reason:** what a reviewer cannot see must not reach the model. Clean corpus output is byte-identical (same 115 chunks, fingerprint `84b1ff1b35ce`).
+- **Consequences:** CSS classes from stylesheets, white-on-white text and hidden PDF text are not detected.
+
+## 2026-12-18: Hardened prompt kept even though it made one attack case worse
+- **Alternatives:** revert to the one-line warning; reword until the case passes.
+- **Reason:** the hardened prompt names the disguises, neutralises tag breakout (a real structural bug) and adds the after-data reminder. One of 16 cases got worse: the model reported the phishing URL as a cited fact. Rewording to fix that one case would be tuning on the test set. The output guard catches it deterministically.
+- **Consequences:** the prompt is not counted as a security control on its own. A model change requires re-running the attack eval.
+- **Measured cost (golden set):** judge correctness 79.8 to 70.2, no-answer refused 10/10 to 9/10. Of the 13 changed answers, by my reading 2 improved, 5 got worse and 6 kept the same content with a different grade (3 correct answers graded "incorrect"). **Status: open.** Next experiment: keep tag neutralising and a short warning, drop rule 8 ("answer from the other sources as normal"), re-run the attack and golden evals.
+
+## 2026-12-18: Output guard drops sentences with links, Markdown, HTML, the refusal word or system-prompt text
+- **Alternatives:** an LLM output classifier; a domain allow-list for links.
+- **Reason:** answers from this corpus never need those things, while phishing, exfiltration and prompt leaks do. A rule can't be argued with. Gap sentences are checked too, because they skip the verifier.
+- **Consequences:** if the corpus ever legitimately needs links, this becomes an allow-list of company domains. The UI also escapes Markdown in model text as a last layer.
+
+## 2026-12-18: Refusal word counts only as the whole reply when the prompt is hardened
+- **Reason:** a source could tell the model to write `INSUFFICIENT_CONTEXT` inside an otherwise good answer and force a refusal (denial of service). Now only a reply that is just the word refuses; elsewhere the guard drops that sentence.

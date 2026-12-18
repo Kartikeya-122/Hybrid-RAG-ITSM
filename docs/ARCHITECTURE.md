@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Currently: Phases 0-5 (foundation, ingestion/indexing, hybrid retrieval, grounded generation, evaluation, serving). Dashed boxes are planned. All models run locally by default.
+Updated as the system grows. Currently: Phases 0-6 (foundation, ingestion/indexing, hybrid retrieval, grounded generation, evaluation, serving, prompt-injection defences). Phase 6 layers are marked L1-L3. All models run locally by default.
 
 ```mermaid
 flowchart TD
@@ -12,8 +12,10 @@ flowchart TD
     ROUTER -.-> FAKE["FakeProvider (tests)"]
 
     subgraph ingest [Phase 1: ingestion, built]
-        CORP["data/corpus<br/>md, txt, html, pdf"] --> LOAD["loaders<br/>Document + Sections"]
-        LOAD --> CHUNK["chunking<br/>fixed / structure / semantic"]
+        CORP["data/corpus<br/>md, txt, html, pdf"] --> LOAD["loaders<br/>Document + Sections<br/>L1: hidden HTML dropped"]
+        LOAD --> SCAN{"L1: injection scan<br/>(rules)"}
+        SCAN -- flagged --> QUAR["quarantined<br/>listed in ingest report"]
+        SCAN -- clean --> CHUNK["chunking<br/>fixed / structure / semantic"]
         CHUNK --> EMB["embedder<br/>bge-small, local"]
         EMB --> DEDUP["near-duplicate filter"]
         DEDUP --> JSONL["chunks.jsonl<br/>source of truth"]
@@ -35,13 +37,14 @@ flowchart TD
     subgraph generation [Phase 3: grounded generation, built]
         G1{"gate 1<br/>top rerank >= 0?"}
         G1 -- no --> IDK["I don't know<br/>+ refusal reason"]
-        G1 -- yes --> GEN["generate<br/>numbered sources, cite every sentence"]
+        G1 -- yes --> GEN["generate<br/>numbered sources, cite every sentence<br/>L2: untrusted-data rules, tags neutralised, reminder"]
         GEN -- INSUFFICIENT_CONTEXT --> IDK
         GEN --> CIT["parse claims + citations<br/>(code, free)"]
         CIT --> VER["verify claims<br/>(LLM, fails closed)"]
         VER -- claim failed --> ESC["retry once with<br/>escalate model"]
         ESC --> CONF
-        VER --> CONF["confidence<br/>retrieval / support / coverage"]
+        VER --> GUARD["L3: output guard<br/>drop links, Markdown, HTML,<br/>refusal word, prompt text"]
+        GUARD --> CONF["confidence<br/>retrieval / support / coverage"]
         CONF --> G2{"gate 2<br/>supported claim<br/>and conf >= 0.5?"}
         G2 -- no --> IDK
         G2 -- yes --> ANS["answer: supported sentences<br/>+ cited sources + confidence"]
@@ -64,7 +67,7 @@ flowchart TD
     JUDGE -.uses.-> ROUTER
 
     subgraph serving [Phase 5: serving, built - docker compose]
-        UI["Streamlit UI container<br/>citations, sources, confidence, mode toggle"] -- HTTP --> API["FastAPI container<br/>/v1/ask /v1/ingest /v1/documents /healthz"]
+        UI["Streamlit UI container<br/>citations, sources, confidence, mode toggle<br/>L3: Markdown in answers escaped"] -- HTTP --> API["FastAPI container<br/>/v1/ask /v1/ingest /v1/documents /healthz"]
         SEED["seed job<br/>builds index once, idempotent"] --> QS[("Qdrant server<br/>container")]
         API --> QS
     end
@@ -73,10 +76,11 @@ flowchart TD
     IDK --> API
     API -. "host.docker.internal" .-> OLLHOST["Ollama on the host GPU"]
 
-    subgraph planned [Planned phases]
-        SEC["Prompt-injection defences (P6)"]:::p
+    subgraph security [Phase 6: attack eval, built]
+        ATK["data/attacks<br/>8 attack docs, 16 questions"] --> AIDX["throw-away index<br/>corpus + attacks"]
+        AIDX --> AEVAL["5 defence configs<br/>exposed / obeyed / succeeded / helpful"]
     end
-    classDef p stroke-dasharray: 5 5;
+    AEVAL -.runs.-> G1
 ```
 
 ## Layers
@@ -92,3 +96,4 @@ flowchart TD
 - **api**: `RagService` loads the pipeline once at start-up and runs questions and ingests in a worker thread behind one lock; `create_app` exposes a validated, versioned contract (OpenAPI at `/docs`) and accepts a fake service in tests.
 - **ui**: a Streamlit HTTP client of the API, packaged separately.
 - **deployment**: Compose runs Qdrant (server), a one-shot idempotent seed job, the API and the UI; Ollama runs on the host.
+- **security**: the ingestion scanner (rules, whole-document quarantine), the output guard (per-sentence checks after verification), and the attack eval, which builds a throw-away index from corpus plus attack documents through the production ingestion path and runs every defence configuration. Each defence is a setting (`INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`), all on by default.
