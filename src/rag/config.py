@@ -58,7 +58,10 @@ class Settings(BaseSettings):
     index_dir: Path = Path("data/index")  # chunks.jsonl + manifest per strategy
     qdrant_path: Path = Path("data/qdrant")  # local on-disk Qdrant
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    chunk_strategy: ChunkStrategy = "structure"
+    # semantic since Phase 4: tied with fixed on answer correctness and ahead of structure
+    # on multi-hop questions (retrieval and answer evals), with half the prompt size of
+    # fixed. See data/eval/results/ and DECISIONS.md.
+    chunk_strategy: ChunkStrategy = "semantic"
     chunk_size_words: int = 150
     chunk_overlap_words: int = 30
     chunk_min_words: int = 25

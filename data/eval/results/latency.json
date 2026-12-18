@@ -1,0 +1,75 @@
+{
+ "run_at": "2026-12-18T06:10:23Z",
+ "strategy": "semantic",
+ "models": {
+  "generate": "ollama:qwen2.5:7b",
+  "verify": "ollama:llama3.1:8b"
+ },
+ "startup_seconds": 13.4,
+ "first_question_seconds": 35.01,
+ "warm_median_seconds": 31.6,
+ "warm_min_seconds": 16.92,
+ "warm_max_seconds": 33.51,
+ "questions": [
+  {
+   "id": "L01",
+   "seconds": 35.01,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L02",
+   "seconds": 33.51,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L03",
+   "seconds": 31.62,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L04",
+   "seconds": 31.24,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L05",
+   "seconds": 31.39,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L06",
+   "seconds": 32.92,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L07",
+   "seconds": 16.92,
+   "llm_calls": 1,
+   "status": "refused"
+  },
+  {
+   "id": "L08",
+   "seconds": 28.37,
+   "llm_calls": 4,
+   "status": "answered"
+  },
+  {
+   "id": "L09",
+   "seconds": 31.82,
+   "llm_calls": 2,
+   "status": "answered"
+  },
+  {
+   "id": "L10",
+   "seconds": 31.71,
+   "llm_calls": 2,
+   "status": "answered"
+  }
+ ]
+}

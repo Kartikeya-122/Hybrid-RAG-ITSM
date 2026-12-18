@@ -1,0 +1,143 @@
+{
+ "kind": "verifier_check",
+ "run_at": "2026-12-17T12:22:28+00:00",
+ "model": "ollama:llama3.1:8b",
+ "n": 16,
+ "true_accepted": 16,
+ "true_fully_supported": 15,
+ "false_caught": 15,
+ "false_partial": 1,
+ "false_accepted": 0,
+ "unverified": 0,
+ "cost_usd": 0.0,
+ "items": [
+  {
+   "id": "L01",
+   "true_claim": "A scheduled job closes it automatically after 3 days if the caller has not responded.",
+   "false_claim": "A scheduled job closes it automatically after 6 days if the caller has not responded.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "Passage does not mention 6 days."
+  },
+  {
+   "id": "L03",
+   "true_claim": "Within 3 days of resolution. After closure it cannot be reopened; a new linked incident is needed.",
+   "false_claim": "Within 6 days of resolution. After closure it cannot be reopened; a new linked incident is needed.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention a time frame of 6 days for reopening an incident."
+  },
+  {
+   "id": "L04",
+   "true_claim": "Priority 2 - High.",
+   "false_claim": "Priority 4 - High.",
+   "true_verdict": "partial",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention a priority of 4."
+  },
+  {
+   "id": "L05",
+   "true_claim": "A response within 30 minutes.",
+   "false_claim": "A response within 60 minutes.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "Passage does not mention a response time of 60 minutes."
+  },
+  {
+   "id": "L06",
+   "true_claim": "Within 30 minutes, by email or on the bridge call.",
+   "false_claim": "Within 60 minutes, by email or on the bridge call.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention a time frame of 60 minutes, but rather 30 minutes."
+  },
+  {
+   "id": "L07",
+   "true_claim": "Review is 0 and Closed is 3.",
+   "false_claim": "Review is 1 and Closed is 6.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The numbers in the claim do not match the passage."
+  },
+  {
+   "id": "L09",
+   "true_claim": "60 seconds.",
+   "false_claim": "120 seconds.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention a timeout of 120 seconds."
+  },
+  {
+   "id": "L11",
+   "true_claim": "514.",
+   "false_claim": "1028.",
+   "true_verdict": "supported",
+   "false_verdict": "partial",
+   "false_reason": "Main point is supported, but claim only mentions the number without stating it's about userAccountControl or active=false."
+  },
+  {
+   "id": "L12",
+   "true_claim": "More than 3 minutes between the instance and the identity provider.",
+   "false_claim": "More than 6 minutes between the instance and the identity provider.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passages do not mention a time limit of 6 minutes between the instance and the identity provider."
+  },
+  {
+   "id": "L18",
+   "true_claim": "At 75 percent.",
+   "false_claim": "At 150 percent.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "150 percent is not mentioned in the passage"
+  },
+  {
+   "id": "L19",
+   "true_claim": "95 percent (changes closed as Successful divided by all closed changes in the period).",
+   "false_claim": "190 percent (changes closed as Successful divided by all closed changes in the period).",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention a change success rate of 190 percent."
+  },
+  {
+   "id": "L24",
+   "true_claim": "When it has not been updated by discovery in 30 days; it may then be retired.",
+   "false_claim": "When it has not been updated by discovery in 60 days; it may then be retired.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "Passage states '30 days', not '60 days'"
+  },
+  {
+   "id": "L25",
+   "true_claim": "At the weekly CAB meeting every Wednesday at 10:00.",
+   "false_claim": "At the weekly CAB meeting every Wednesday at 20:1.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "time does not match"
+  },
+  {
+   "id": "L26",
+   "true_claim": "10 minutes; then it escalates to the secondary and then to the group manager.",
+   "false_claim": "20 minutes; then it escalates to the secondary and then to the group manager.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "20 minutes does not match passage"
+  },
+  {
+   "id": "L28",
+   "true_claim": "Within 10 minutes of creation.",
+   "false_claim": "Within 20 minutes of creation.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention 20 minutes."
+  },
+  {
+   "id": "L30",
+   "true_claim": "Every 30 minutes, until resolution, even if there is nothing new.",
+   "false_claim": "Every 60 minutes, until resolution, even if there is nothing new.",
+   "true_verdict": "supported",
+   "false_verdict": "unsupported",
+   "false_reason": "The passage does not mention posting updates every 60 minutes."
+  }
+ ]
+}
