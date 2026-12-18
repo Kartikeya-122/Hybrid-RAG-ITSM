@@ -385,10 +385,12 @@ Results (`data/eval/results/answers.md`, split judge, 42 answerable / 10 no-answ
 | Config | Correctness | correct / partial / wrong / false refusal | No-answer refused | Faithfulness | Citation precision |
 |---|---|---|---|---|---|
 | fixed / hybrid | 82.1 | 29 / 11 / 0 / 2 | 10/10 | 86.3 | 93.3 |
-| semantic / hybrid | 79.8 | 26 / 15 / 0 / 1 | 10/10 | 77.2 | 98.0 |
+| semantic / hybrid | 79.8 | 26 / 15 / 0 / 1 | 10/10 | 78.5 | 98.0 |
 | structure / hybrid | 75.0 | 24 / 15 / 2 / 1 | 10/10 | 81.9 | 98.0 |
 | structure / dense | 76.2 | 25 / 14 / 2 / 1 | 10/10 | 83.7 | 98.0 |
 | structure / sparse | 76.2 | 25 / 14 / 2 / 1 | 10/10 | 80.8 | 98.0 |
+
+> **Correction (Phase 5):** a bug in the Qdrant client's local mode left 4 chunks from an older build in the semantic index during these runs (see [DECISIONS](../DECISIONS.md)). After the fix, the semantic run was repeated: 2 of 60 answers changed (L21 re-worded and still correct; A07 became an acceptable refusal). Correctness is unchanged at 79.8; faithfulness moved from 77.2 to 78.5 and ambiguous-acceptable from 62.5 to 68.8. The table shows the corrected run. Fixed and structure indexes were clean. In the retrieval eval only semantic dense-only changed (R@1 76.2 to 73.8).
 
 Uncached latency (`data/eval/results/latency.json`, semantic, 10 questions, RTX 4050 6 GB): start-up 13.4 s, median **31.6 s per question**. A refused question that used one model took 16.9 s. Cost: $0.
 

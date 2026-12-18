@@ -146,3 +146,7 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-18: Eval runs keep Windows awake; infrastructure failures are re-run, not scored
 - **Reason:** the laptop slept mid-run; two calls failed and were being counted as refusals.
 - **Consequences:** failed LLM calls are never cached, so re-running a config redoes only them. Latency is measured separately with the cache off (`scripts/measure_latency.py`), because re-runs mostly hit the cache.
+
+## 2026-12-18: Wipe and verify the vector collection on every rebuild
+- **Reason:** qdrant-client 1.20.1 local mode keeps the old points when a collection is deleted and recreated under the same name (minimal reproduction in `tests/test_indexing.py`). The semantic index held 4 chunks from an older build during the Phase 4 runs.
+- **Consequences:** `VectorStore.reset()` deletes all points and raises if any remain. The semantic retrieval and answer evals were re-run: correctness unchanged (79.8), 2 of 60 answers changed. `scripts/seed.py` checks that points equal chunks before skipping a rebuild, which is how the bug was found.

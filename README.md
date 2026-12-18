@@ -11,7 +11,7 @@ From `data/eval/results/` (60-question human-approved golden set: 42 answerable,
 | Config | Correctness | No-answer refused | Faithfulness | Citation precision |
 |---|---|---|---|---|
 | fixed / hybrid | 82.1 | 10/10 | 86.3 | 93.3 |
-| **semantic / hybrid (default)** | **79.8** | **10/10** | **77.2** | **98.0** |
+| **semantic / hybrid (default)** | **79.8** | **10/10** | **78.5** | **98.0** |
 | structure / hybrid | 75.0 | 10/10 | 81.9 | 98.0 |
 | structure / dense | 76.2 | 10/10 | 83.7 | 98.0 |
 | structure / sparse | 76.2 | 10/10 | 80.8 | 98.0 |
