@@ -71,3 +71,15 @@ Terms are added as they are taught. Each links to the phase doc where it's expla
 | Recall@k | Share of a question's evidence found in the top k results. | [Phase 4](learning/phase-04-evaluation.md#step-3-retrieval-metrics-measured-without-any-llm) |
 | Selection bias | Choosing test examples in a way that favours one answer, e.g. picking a judge's failures to test its replacement. | [Phase 4](learning/phase-04-evaluation.md#step-5-llm-as-judge-and-checking-the-judge) |
 | Model swap | Unloading one local model from GPU memory and loading another; about 13 s on this laptop. | [Phase 4](learning/phase-04-evaluation.md#step-8-going-local-and-the-operational-lessons) |
+| API contract | The request and response shapes an API promises clients; kept separate from internal models. | [Phase 5](learning/phase-05-serving.md#step-1-the-api-contract-validated-at-the-door) |
+| BuildKit cache mount | A build-time cache folder (`RUN --mount=type=cache`) that speeds up rebuilds but is never stored in the image. | [Phase 5](learning/phase-05-serving.md#step-6-containers-images-and-layers) |
+| Container / image | An image is a read-only layered package; a container is a running instance of it. | [Phase 5](learning/phase-05-serving.md#step-6-containers-images-and-layers) |
+| Dependency injection | Passing a component in (e.g. the pipeline service) instead of creating it inside, so tests can pass a fake. | [Phase 5](learning/phase-05-serving.md#step-3-start-up-dependency-injection-and-testing-the-http-layer) |
+| Event loop | The single thread an async server uses to switch between waiting requests; blocking it stalls them all. | [Phase 5](learning/phase-05-serving.md#step-2-async-the-event-loop-and-slow-work) |
+| Health check | An endpoint or command reporting whether a service is ready; Compose waits on it before starting dependents. | [Phase 5](learning/phase-05-serving.md#step-7-compose-start-up-order-and-reproducibility) |
+| Idempotent | Safe to run repeatedly with the same result, e.g. a seed job that skips an up-to-date index. | [Phase 5](learning/phase-05-serving.md#step-7-compose-start-up-order-and-reproducibility) |
+| Image layer | A cached snapshot produced by one Dockerfile step; a change rebuilds it and every later layer. | [Phase 5](learning/phase-05-serving.md#step-6-containers-images-and-layers) |
+| Invariant | A condition that must always hold (e.g. vector points = chunks); worth checking in code. | [Phase 5](learning/phase-05-serving.md#step-8-two-hidden-bugs-that-serving-exposed) |
+| Lifespan | Code that runs once when an app starts and stops, used to load models and close resources. | [Phase 5](learning/phase-05-serving.md#step-3-start-up-dependency-injection-and-testing-the-http-layer) |
+| Timing attack | Recovering a secret by measuring how long comparisons take; prevented with constant-time comparison. | [Phase 5](learning/phase-05-serving.md#step-4-security-basics-for-the-service) |
+| Validation at the boundary | Checking all external input once where it enters, so inner code can trust it. | [Phase 5](learning/phase-05-serving.md#step-1-the-api-contract-validated-at-the-door) |

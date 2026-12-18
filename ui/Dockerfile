@@ -6,7 +6,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 # Only the "ui" dependency group, at the exact versions in uv.lock.
-RUN uv sync --frozen --only-group ui --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --only-group ui --no-install-project
 COPY ui/app.py ui/render.py ./
 RUN useradd --create-home app
 USER app

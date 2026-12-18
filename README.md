@@ -2,7 +2,7 @@
 
 Retrieval-Augmented Generation over IT service management documentation, with hybrid (dense + BM25) search, reranking, cited answers, an honest "I don't know" path, and a repeatable evaluation suite. Runs fully locally: Ollama for the LLMs, local embedding and reranking models, local Qdrant.
 
-**Status:** Phases 0-4 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation). Next: API, UI and Docker.
+**Status:** Phases 0-5 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation, API/UI/Docker). Next: prompt-injection security.
 
 ## Results
 
@@ -18,7 +18,24 @@ From `data/eval/results/` (60-question human-approved golden set: 42 answerable,
 
 Read these with their error bars: one answerable question is 2.4 points, and the LLM judge agrees with human labels on 88% of correctness grades and 79% of sentence-support grades (`judge_check-split.md`). Fixed vs semantic is a tie; both beat structure on multi-hop questions. With the structure chunker, dense, sparse and hybrid give identical answers on 53-54 of 60 questions after reranking. The verifier rejects 15/16 planted wrong numbers and accepts none. Median latency is 31.6 s per question on a 6 GB laptop GPU, mostly swapping two models in and out of GPU memory. Cost is $0. Full write-up: [Phase 4 doc](docs/learning/phase-04-evaluation.md#step-7-the-comparison-and-what-the-numbers-mean).
 
-## Setup
+## Quick start (Docker)
+
+Needs Docker Desktop and [Ollama](https://ollama.com) running on the host with the two models pulled (`ollama pull qwen2.5:7b`, `ollama pull llama3.1:8b`).
+
+```bash
+docker compose up --build      # first build ~20 min (downloads PyTorch); later starts take seconds
+```
+
+Then open http://localhost:8501 (UI) or http://localhost:8000/docs (API). A seed job builds the index on first start and skips it afterwards. `docker compose down` stops everything; add `-v` to delete the index and Qdrant data. Set `API_KEY` in the environment to protect `POST /v1/ingest`.
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /v1/ask` | `{"question": "...", "mode": "hybrid"}` -> answer, cited sources, claim checks, confidence |
+| `POST /v1/ingest` | rebuild the index (needs `X-API-Key` when `API_KEY` is set) |
+| `GET /v1/documents` | indexed documents and chunk counts |
+| `GET /healthz` | index loaded, LLM reachable, configured models |
+
+## Setup (local development)
 
 Requires [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed automatically) and [Ollama](https://ollama.com).
 
@@ -27,11 +44,14 @@ uv sync
 cp .env.example .env              # works as is: no API keys needed for the local setup
 ollama pull qwen2.5:7b            # writes answers
 ollama pull llama3.1:8b           # verifies claims and judges evals
-make test                         # 97 tests, no network, keys or GPU needed
+make test                         # 116 tests, no network, keys or GPU needed
 uv run python scripts/make_sample_pdfs.py        # only if the sample PDFs are missing
 uv run python -m rag.ingestion --strategy all    # builds indexes (downloads the embedding model once)
 uv run python -m rag.retrieval "HTTP 429" --debug          # every retrieval stage
 uv run python -m rag.generation "Who approves an emergency change?" --debug   # cited answer
+uv run python scripts/seed.py                    # build the default index (skips if up to date)
+uv run python -m rag.api                         # API on http://127.0.0.1:8000/docs
+uv run --group ui streamlit run ui/app.py        # UI on http://localhost:8501
 make lint
 ```
 
@@ -58,20 +78,23 @@ LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force 
 | `src/rag/indexing/` | Embedder, Qdrant vector store, BM25 index |
 | `src/rag/retrieval/` | Dense + BM25 retrieval, RRF fusion, cross-encoder reranking, debug trace |
 | `src/rag/generation/` | Grounded answers: refusal gates, citation parsing, claim verification, confidence, escalation |
+| `src/rag/api/` | FastAPI app: request/response contract, service (pipeline + lock), routes |
+| `ui/` | Streamlit UI (HTTP client of the API; own small image) |
+| `Dockerfile`, `ui/Dockerfile`, `docker-compose.yml` | Images and the Qdrant + seed + API + UI stack |
 | `src/rag/eval/` | Golden set validation, retrieval and answer evals, LLM judge, judge-check, verifier check |
 | `data/corpus/` | 40 synthetic ITSM articles (md, txt, html, pdf) |
 | `data/eval/` | `golden.jsonl` (60 questions), `judge_labels.jsonl` (25 hand-labelled answers), `results/` |
-| `scripts/` | `explore.py`, `compare_modes.py`, `calibrate_refusal.py`, `phase3_examples.py`, `measure_latency.py`, `make_sample_pdfs.py` |
+| `scripts/` | `explore.py`, `compare_modes.py`, `calibrate_refusal.py`, `phase3_examples.py`, `measure_latency.py`, `seed.py`, `make_sample_pdfs.py` |
 | `tests/` | pytest suite; fakes only, never a real model |
 | `docs/learning/` | Phase-by-phase teaching docs with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `ARCHITECTURE.md` | Decision log, terms, system diagram |
 
 ## Configuration
 
-All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL`, `OLLAMA_NUM_CTX` (8192). Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). `BUDGET_USD` caps estimated spend on cloud runs.
+All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL` (use `127.0.0.1`, not `localhost`, on Windows), `OLLAMA_NUM_CTX` (8192). Vector store: `QDRANT_URL` for a Qdrant server (Compose sets it), otherwise on-disk at `QDRANT_PATH`. API: `API_KEY` protects ingest. Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). `BUDGET_USD` caps estimated spend on cloud runs.
 
 ## Roadmap
 
-Phase 5 API/UI/Docker, 6 security, 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md).
+Phase 6 security (prompt injection), 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md).
 
-Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured.
+Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured; the API answers one question at a time (~30 s each, no streaming); one shared key protects ingest, there is no per-user auth.

@@ -14,9 +14,11 @@ ENV UV_COMPILE_BYTECODE=1 \
 WORKDIR /app
 
 # 1) Dependencies only, from the lockfile. This layer is cached until uv.lock changes,
-#    so editing source code does not reinstall torch.
+#    so editing source code does not reinstall torch. The cache mount keeps uv's download
+#    cache on the build machine: it speeds up rebuilds but never enters the image
+#    (left in the image it added 1.3 GB).
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 
 # 2) Bake the embedding and reranker models into the image: start-up needs no network
 #    and every container runs exactly the same model files.
@@ -28,7 +30,7 @@ CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')"
 COPY src ./src
 COPY scripts/seed.py ./scripts/seed.py
 COPY data/corpus ./data/corpus
-RUN uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 
 # Run as an unprivileged user; it owns only the folders the app writes to.
 RUN useradd --create-home app && mkdir -p data/index .cache && chown -R app data/index .cache

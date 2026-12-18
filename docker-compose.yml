@@ -15,6 +15,7 @@ services:
 
   seed:
     build: .
+    image: hybrid-rag-itsm-api   # same tag as the API: one image, layers built once
     command: ["python", "scripts/seed.py"]
     environment: &app_env
       QDRANT_URL: http://qdrant:6333
@@ -34,6 +35,7 @@ services:
 
   api:
     build: .
+    image: hybrid-rag-itsm-api
     environment: *app_env
     volumes:
       - index:/app/data/index

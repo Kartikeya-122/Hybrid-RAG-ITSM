@@ -150,3 +150,31 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-18: Wipe and verify the vector collection on every rebuild
 - **Reason:** qdrant-client 1.20.1 local mode keeps the old points when a collection is deleted and recreated under the same name (minimal reproduction in `tests/test_indexing.py`). The semantic index held 4 chunks from an older build during the Phase 4 runs.
 - **Consequences:** `VectorStore.reset()` deletes all points and raises if any remain. The semantic retrieval and answer evals were re-run: correctness unchanged (79.8), 2 of 60 answers changed. `scripts/seed.py` checks that points equal chunks before skipping a rebuild, which is how the bug was found.
+
+## 2026-12-18: FastAPI with a separate response contract; heavy work in a thread behind one lock
+- **Alternatives:** return internal models directly; plain `def` routes; several worker processes.
+- **Reason:** the API contract should change only on purpose. The pipeline blocks for ~30 s, so it runs in a worker thread and `/healthz` stays responsive (measured). One GPU serves one local model call at a time, so a lock serialises questions and ingests, and extra processes would only add ~1 GB of models each.
+- **Consequences:** requests queue; no streaming yet. A missing index gives 503 and `degraded` health instead of a crash.
+
+## 2026-12-18: API key only on ingest; asking stays open
+- **Reason:** ingest is the only state-changing endpoint. Compared with `secrets.compare_digest`. Blank secret variables mean unset.
+- **Consequences:** not user authentication: a deployment needs a gateway with identity, TLS and rate limits.
+
+## 2026-12-18: UI is a thin HTTP client in its own image
+- **Reason:** no pipeline code or PyTorch in the UI image (897 MB vs 2.73 GB); other clients get the same capabilities through the API.
+
+## 2026-12-18: Compose stack with Ollama on the host
+- **Alternatives:** Ollama container with GPU passthrough.
+- **Reason:** GPU access from Docker on Windows needs extra setup, and the ~10 GB of models are already on the host. The API reaches it at `host.docker.internal:11434` (worked without changing Ollama's bind address).
+- **Consequences:** the host must run Ollama. On a Linux server, add an `ollama` service; only `OLLAMA_BASE_URL` changes.
+
+## 2026-12-18: CPU-only PyTorch on Linux, pinned to 2.15 everywhere; models baked into the image
+- **Reason:** PyPI's Linux torch pulls ~3 GB of CUDA libraries that the small embedding and reranker models do not need. Pinning keeps Windows and Linux on the same version. Baked models mean no network at start-up.
+- **Consequences:** the Linux lock resolves torch from download.pytorch.org.
+
+## 2026-12-18: uv cache as a BuildKit cache mount
+- **Reason:** left in the image, uv's download cache added 1.3 GB (API) and 393 MB (UI). API image 4.35 GB to 2.73 GB, UI 1.43 GB to 897 MB.
+- **Consequences:** no `# syntax=` header: fetching that parser image timed out on this network, and Docker 29's built-in parser supports cache mounts.
+
+## 2026-12-18: Ollama default URL is 127.0.0.1
+- **Reason:** on Windows "localhost" tried IPv6 first and every new connection waited ~2 s (health 2.04 s to 0.03 s).

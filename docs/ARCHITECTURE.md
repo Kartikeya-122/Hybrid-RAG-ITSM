@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Currently: Phases 0-4 (foundation, ingestion/indexing, hybrid retrieval, grounded generation, evaluation). Dashed boxes are planned. All models run locally by default.
+Updated as the system grows. Currently: Phases 0-5 (foundation, ingestion/indexing, hybrid retrieval, grounded generation, evaluation, serving). Dashed boxes are planned. All models run locally by default.
 
 ```mermaid
 flowchart TD
@@ -63,11 +63,19 @@ flowchart TD
     IDK --> AEV
     JUDGE -.uses.-> ROUTER
 
-    subgraph planned [Planned phases]
-        API["FastAPI + Streamlit (P5)"]:::p
+    subgraph serving [Phase 5: serving, built - docker compose]
+        UI["Streamlit UI container<br/>citations, sources, confidence, mode toggle"] -- HTTP --> API["FastAPI container<br/>/v1/ask /v1/ingest /v1/documents /healthz"]
+        SEED["seed job<br/>builds index once, idempotent"] --> QS[("Qdrant server<br/>container")]
+        API --> QS
     end
+    API -- "lock + worker thread" --> G1
     ANS --> API
     IDK --> API
+    API -. "host.docker.internal" .-> OLLHOST["Ollama on the host GPU"]
+
+    subgraph planned [Planned phases]
+        SEC["Prompt-injection defences (P6)"]:::p
+    end
     classDef p stroke-dasharray: 5 5;
 ```
 
@@ -81,3 +89,6 @@ flowchart TD
 - **retrieval**: `HybridRetriever` runs dense and/or sparse search, fuses with RRF, reranks with a cross-encoder, and records every stage in a trace (debug mode, future UI). Modes: hybrid, dense, sparse.
 - **generation**: `Answerer` gates on retrieval strength, generates a cited answer, checks citations in code, verifies claims with a second LLM call, optionally escalates, scores confidence, and returns either a supported answer or a refusal with a reason. Depends on the retriever through a one-method protocol and on the LLM only through the router.
 - **eval**: validates the golden set against the corpus, measures retrieval with evidence quotes (works for any chunker), runs the pipeline on every question, classifies outcomes and checks citations in code, and grades correctness and faithfulness with a local LLM judge. Two meta-checks keep the graders honest: judge agreement with hand labels, and the verifier against planted errors.
+- **api**: `RagService` loads the pipeline once at start-up and runs questions and ingests in a worker thread behind one lock; `create_app` exposes a validated, versioned contract (OpenAPI at `/docs`) and accepts a fake service in tests.
+- **ui**: a Streamlit HTTP client of the API, packaged separately.
+- **deployment**: Compose runs Qdrant (server), a one-shot idempotent seed job, the API and the UI; Ollama runs on the host.
