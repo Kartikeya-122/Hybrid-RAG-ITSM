@@ -13,7 +13,9 @@ from rag.generation.answerer import Answerer, Retriever
 from rag.llm import BudgetExceeded, LLMRouter
 
 
-def evaluate_item(answerer: Answerer, router: LLMRouter, item: GoldenItem) -> ItemResult:
+def evaluate_item(
+    answerer: Answerer, router: LLMRouter, item: GoldenItem, judge_design: str = "combined"
+) -> ItemResult:
     t0 = time.perf_counter()
     ans = answerer.ask(item.question)
     seconds = time.perf_counter() - t0
@@ -42,7 +44,7 @@ def evaluate_item(answerer: Answerer, router: LLMRouter, item: GoldenItem) -> It
     # Only answers to answerable/ambiguous questions are judged; refusals and answers to
     # unanswerable questions are scored by rule, without spending a judge call.
     if outcome == "answered":
-        judgement, cost = judge_answer(router, item, ans)
+        judgement, cost = judge_answer(router, item, ans, judge_design)
         row.correctness, row.judge_reason = judgement.correctness, judgement.reason
         row.faithfulness = judgement.faithfulness
         row.cost_usd = round(row.cost_usd + cost, 6)
@@ -71,7 +73,7 @@ def run_answer_eval(
     try:
         for item in items:
             try:
-                rows.append(evaluate_item(answerer, router, item))
+                rows.append(evaluate_item(answerer, router, item, s.judge_design))
             except BudgetExceeded as e:  # keep what we have; mark the run incomplete
                 stopped = str(e)
                 break
@@ -86,6 +88,7 @@ def run_answer_eval(
         "complete": stopped is None and len(rows) == len(items),
         "stopped_reason": stopped,
         "models": {t: str(s.model_for(t)) for t in ("generate", "verify", "escalate", "judge")},
+        "judge_design": s.judge_design,
         "thresholds": {"min_rerank_score": s.min_rerank_score, "min_confidence": s.min_confidence},
         "summary": summarise_answers(rows),
         "items": [r.model_dump() for r in rows],
@@ -107,7 +110,7 @@ def answers_markdown(results: list[dict]) -> str:
         "",
         "| config | correctness (answerable) | correct / partial / wrong / false refusal "
         "| no-answer refused | ambiguous acceptable | faithfulness | citation precision "
-        "| LLM calls | est. cost $ | median s | complete |",
+        "| LLM calls | est. cost $ | median s* | complete |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in results:
@@ -124,7 +127,19 @@ def answers_markdown(results: list[dict]) -> str:
             f"| {'yes' if r['complete'] else 'NO'} |"
         )
     if results:
+        lines += [
+            "",
+            "\\* Wall time per question in that run. LLM replies served from the disk cache "
+            "take under a second, so this is not a latency measurement once a run has been "
+            "repeated. Faithfulness and correctness come from the LLM judge; see "
+            "`judge_check-*.md` for how often it agrees with human labels.",
+        ]
         lines += ["", "Models: " + ", ".join(f"{k} `{v}`" for k, v in results[0]["models"].items())]
+        lines += [
+            "",
+            "Judge design: "
+            + ", ".join(sorted({str(r.get("judge_design", "combined")) for r in results})),
+        ]
         lines += ["", "## Confidence calibration (answerable questions that were answered)", ""]
         lines += ["| config | high: n, mean correctness | medium | low |", "|---|---|---|---|"]
         for r in results:

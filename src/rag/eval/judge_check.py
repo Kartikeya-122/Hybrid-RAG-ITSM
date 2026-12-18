@@ -15,8 +15,8 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from rag.config import Settings
-from rag.eval.judge import JUDGE_SYSTEM, build_judge_prompt, parse_judgement
-from rag.llm import LLMError, LLMRequest, LLMRouter
+from rag.eval.judge import judge_texts
+from rag.llm import LLMRouter
 
 LABELS_PATH = Path("data/eval/judge_labels.jsonl")
 
@@ -84,19 +84,14 @@ def run_judge_check(settings: Settings, router: LLMRouter | None = None) -> dict
     router = router or LLMRouter(settings)
     judged = []
     for row in rows:
-        prompt = build_judge_prompt(row.question, row.reference, row.sentences, row.passages)
-        try:
-            resp = router.complete(
-                "judge",
-                LLMRequest(system=JUDGE_SYSTEM, prompt=prompt, max_tokens=2048, json_mode=True),
-            )
-            j = parse_judgement(resp.text, len(row.sentences))
-        except LLMError:
-            j = parse_judgement("", len(row.sentences))  # fail closed: unjudged, unsupported
+        j, _ = judge_texts(
+            router, row.question, row.reference, row.sentences, row.passages, settings.judge_design
+        )
         judged.append((j.correctness, j.supported))
     return {
         "run_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "judge_model": str(settings.model_for("judge")),
+        "judge_design": settings.judge_design,
         **agreement(rows, judged),
     }
 
@@ -105,7 +100,8 @@ def judge_check_markdown(r: dict) -> str:
     lines = [
         "# Judge agreement with human labels",
         "",
-        f"Run {r['run_at']}, judge `{r['judge_model']}`, labels `{LABELS_PATH.as_posix()}`. "
+        f"Run {r['run_at']}, judge `{r['judge_model']}` ({r.get('judge_design', 'combined')} "
+        f"design), labels `{LABELS_PATH.as_posix()}`. "
         "Re-run with `uv run python -m rag.eval judge-check`.",
         "",
         "| measure | value |",

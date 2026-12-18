@@ -1,0 +1,155 @@
+{
+ "run_at": "2026-12-18T05:49:21Z",
+ "judge_model": "ollama:llama3.1:8b",
+ "judge_design": "split",
+ "n_answers": 25,
+ "correctness_agreement": 0.88,
+ "n_sentences": 38,
+ "sentence_agreement": 0.7895,
+ "lenient": 1,
+ "harsh": 7,
+ "unsupported_in_labels": 2,
+ "unsupported_caught": 1,
+ "disagreements": [
+  {
+   "id": "L08",
+   "judge": "partial",
+   "human": [
+    "partial",
+    "incorrect"
+   ],
+   "judge_supported": [
+    true,
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "id": "L12",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "M01",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    false,
+    true,
+    true
+   ],
+   "human_supported": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M03",
+   "judge": "partial",
+   "human": [
+    "partial"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "M06",
+   "judge": "correct",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    false,
+    true
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "A02",
+   "judge": "partial",
+   "human": [
+    "partial",
+    "incorrect"
+   ],
+   "judge_supported": [
+    false,
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "id": "L15",
+   "judge": "correct",
+   "human": [
+    "partial"
+   ],
+   "judge_supported": [
+    true
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "M02",
+   "judge": "partial",
+   "human": [
+    "correct",
+    "partial"
+   ],
+   "judge_supported": [
+    true,
+    false,
+    true
+   ],
+   "human_supported": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M08",
+   "judge": "correct",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    false,
+    true
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  }
+ ]
+}

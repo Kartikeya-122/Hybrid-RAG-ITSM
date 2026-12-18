@@ -17,6 +17,7 @@ Provider = Literal["ollama", "gemini", "anthropic"]
 Task = Literal["generate", "judge", "verify", "escalate"]
 ChunkStrategy = Literal["fixed", "structure", "semantic"]
 RetrievalMode = Literal["hybrid", "dense", "sparse"]
+JudgeDesign = Literal["combined", "split"]
 
 
 class ModelRef(BaseModel, frozen=True):
@@ -82,6 +83,11 @@ class Settings(BaseSettings):
     min_confidence: float = 0.5  # refuse a drafted answer scoring below this
     escalate_on_unsupported: bool = True  # retry with model_escalate if a claim fails
     generation_max_tokens: int = 2048  # includes Gemini "thinking" tokens
+
+    # --- evaluation (Phase 4) ---
+    # combined: one judge call grades correctness and faithfulness together.
+    # split: two calls, so neither grade can leak into the other. See judge-check results.
+    judge_design: JudgeDesign = "split"
 
     # --- LLM transport ---
     # Without these the Gemini SDK retries overloaded models (503/504) with growing

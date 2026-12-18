@@ -1,0 +1,221 @@
+{
+ "run_at": "2026-12-18T05:47:54Z",
+ "judge_model": "ollama:llama3.1:8b",
+ "judge_design": "combined",
+ "n_answers": 25,
+ "correctness_agreement": 0.72,
+ "n_sentences": 38,
+ "sentence_agreement": 0.6579,
+ "lenient": 0,
+ "harsh": 13,
+ "unsupported_in_labels": 2,
+ "unsupported_caught": 2,
+ "disagreements": [
+  {
+   "id": "L01",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M01",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true,
+    false,
+    false
+   ],
+   "human_supported": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M10",
+   "judge": "partial",
+   "human": [
+    "correct",
+    "partial"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "A02",
+   "judge": "partial",
+   "human": [
+    "partial",
+    "incorrect"
+   ],
+   "judge_supported": [
+    false,
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "id": "L04",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "L06",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "L11",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "L13",
+   "judge": "partial",
+   "human": [
+    "partial",
+    "incorrect"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "L14",
+   "judge": "partial",
+   "human": [
+    "partial"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "L15",
+   "judge": "partial",
+   "human": [
+    "partial"
+   ],
+   "judge_supported": [
+    false
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "L19",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    true
+   ],
+   "human_supported": [
+    true
+   ]
+  },
+  {
+   "id": "M02",
+   "judge": "partial",
+   "human": [
+    "correct",
+    "partial"
+   ],
+   "judge_supported": [
+    true,
+    false,
+    true
+   ],
+   "human_supported": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M05",
+   "judge": "partial",
+   "human": [
+    "partial"
+   ],
+   "judge_supported": [
+    true,
+    false
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "M08",
+   "judge": "partial",
+   "human": [
+    "correct"
+   ],
+   "judge_supported": [
+    false,
+    true
+   ],
+   "human_supported": [
+    true,
+    true
+   ]
+  }
+ ]
+}

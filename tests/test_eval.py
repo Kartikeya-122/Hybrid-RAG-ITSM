@@ -263,3 +263,30 @@ def test_agreement_counts_lenient_and_harsh_errors():
     assert (r["lenient"], r["harsh"], r["sentence_agreement"]) == (1, 1, round(1 / 3, 4))
     assert r["unsupported_caught"] == 0 and r["unsupported_in_labels"] == 1
     assert [d["id"] for d in r["disagreements"]] == ["a", "b"]
+
+
+def test_split_judge_keeps_correctness_and_faithfulness_apart(settings):
+    from rag.eval.judge import CORRECTNESS_SYSTEM, FAITHFULNESS_SYSTEM, judge_texts
+
+    seen = {}
+
+    class Split(LLMProvider):
+        name = "fake"
+
+        def complete(self, model: str, request: LLMRequest) -> LLMResponse:
+            seen[request.system] = request.prompt
+            if request.system == CORRECTNESS_SYSTEM:
+                text = json.dumps({"reason": "ok", "correctness": "correct"})
+            else:
+                text = json.dumps({"sentences": [{"n": 1, "supported": True}]})
+            return LLMResponse(text=text, model=model)
+
+    fakes = dict.fromkeys(["ollama", "gemini", "anthropic"], Split())
+    router = LLMRouter(settings, providers=fakes, use_cache=False)
+    j, _ = judge_texts(
+        router, "Q?", "REF-FACT", ["Answer [1]."], [(1, "PASSAGE-TEXT")], design="split"
+    )
+    assert (j.correctness, j.supported) == ("correct", [True])
+    # the correctness call never sees passages; the faithfulness call never sees the reference
+    assert "PASSAGE-TEXT" not in seen[CORRECTNESS_SYSTEM]
+    assert "REF-FACT" not in seen[FAITHFULNESS_SYSTEM]

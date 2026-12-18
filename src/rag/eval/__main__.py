@@ -41,6 +41,19 @@ def _write(name: str, result: dict, markdown: str) -> None:
     print(f"written: {RESULTS / name}.json and .md")
 
 
+def _keep_awake() -> None:
+    """Stop Windows from sleeping while a long eval runs (released when the process exits).
+
+    A laptop that went to sleep mid-run froze an eval overnight and turned two model
+    calls into server errors, which were then scored as refusals.
+    """
+    if sys.platform == "win32":
+        import ctypes
+
+        es_continuous, es_system_required = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | es_system_required)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run evaluations.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -51,9 +64,11 @@ def main() -> None:
     ans.add_argument("--mode", choices=["hybrid", "dense", "sparse"], required=True)
     ans.add_argument("--limit", type=int, default=None, help="only the first N items (smoke test)")
     sub.add_parser("verifier")
-    sub.add_parser("judge-check")
+    jc = sub.add_parser("judge-check")
+    jc.add_argument("--design", choices=["combined", "split"], default=None)
     sub.add_parser("report")
     args = ap.parse_args()
+    _keep_awake()
 
     warnings.filterwarnings("ignore")
     logging.disable(logging.WARNING)
@@ -92,8 +107,10 @@ def main() -> None:
     elif args.cmd == "judge-check":
         from rag.eval.judge_check import judge_check_markdown, run_judge_check
 
+        if args.design:
+            settings = settings.model_copy(update={"judge_design": args.design})
         result = run_judge_check(settings)
-        _write("judge_check", result, judge_check_markdown(result))
+        _write(f"judge_check-{settings.judge_design}", result, judge_check_markdown(result))
     elif args.cmd == "report":
         _report()
 

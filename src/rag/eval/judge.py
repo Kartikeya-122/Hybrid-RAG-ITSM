@@ -100,19 +100,86 @@ def parse_judgement(text: str, n_sentences: int) -> Judgement:
     )
 
 
-def judge_answer(router: LLMRouter, item: GoldenItem, answer: Answer) -> tuple[Judgement, float]:
-    """Returns the judgement and its cost. Network failures give an 'unjudged' result."""
-    n = sum(1 for c in answer.claims if c.kept)
-    try:
+# --- split design: two calls, so neither grade can leak into the other ------------------
+# Measured problem with the combined prompt on a small local judge: it lowered
+# *correctness* whenever it doubted a sentence's *support* (its stated reasons were
+# "sentence 2"), and graded exact matches like "514" as partial. Here the correctness
+# call never sees the passages, and the faithfulness call never sees the reference.
+
+CORRECTNESS_SYSTEM = """You compare an assistant's ANSWER with a REFERENCE answer written by a
+human. Grade only whether the ANSWER gets the reference's key facts right.
+- "correct": every key fact of the reference is in the answer, and nothing contradicts it.
+  Extra details that the reference does not mention are fine: ignore them.
+- "partial": the main point is right, but a key fact of the reference is missing or a
+  detail contradicts it.
+- "incorrect": the main point is wrong or missing.
+If the reference lists several acceptable answers, matching any one of them is "correct".
+Reply with JSON only:
+{"reason": "name any missing or contradicted key fact",
+ "correctness": "correct|partial|incorrect"}"""
+
+FAITHFULNESS_SYSTEM = """You check sentences against source PASSAGES. For EACH numbered sentence
+decide whether the PASSAGES state it. Use only the PASSAGES, not your own knowledge.
+- supported: the passages state it (rewording is fine).
+- not supported: the passages do not state it, or say something different
+  (for example the fact belongs to a different error code, priority or step).
+A sentence saying the sources do not cover something is supported only if the passages
+really do not cover it.
+Reply with JSON only: {"sentences": [{"n": 1, "supported": true}]}"""
+
+
+def judge_texts(
+    router: LLMRouter,
+    question: str,
+    reference: str,
+    sentences: list[str],
+    passages: list[tuple[int, str]],
+    design: str = "combined",
+) -> tuple[Judgement, float]:
+    """Judge one answer from plain text. Failures give 'unjudged' / unsupported (fail closed)."""
+    n = len(sentences)
+
+    def call(system: str, prompt: str) -> tuple[str, float]:
         resp = router.complete(
-            "judge",
-            LLMRequest(
-                system=JUDGE_SYSTEM,
-                prompt=judge_prompt(item, answer),
-                max_tokens=2048,
-                json_mode=True,
-            ),
+            "judge", LLMRequest(system=system, prompt=prompt, max_tokens=2048, json_mode=True)
+        )
+        return resp.text, resp.cost_usd
+
+    try:
+        if design == "combined":
+            text, cost = call(
+                JUDGE_SYSTEM, build_judge_prompt(question, reference, sentences, passages)
+            )
+            return parse_judgement(text, n), cost
+        answer_text = " ".join(sentences)
+        c_text, c_cost = call(
+            CORRECTNESS_SYSTEM,
+            f"QUESTION: {question}\n\nREFERENCE: {reference}\n\nANSWER: {answer_text}",
+        )
+        numbered = "\n".join(f"{i}. {s}" for i, s in enumerate(sentences, 1))
+        shown = "\n\n".join(f'<passage source="{i}">\n{p}\n</passage>' for i, p in passages)
+        f_text, f_cost = call(
+            FAITHFULNESS_SYSTEM, f"SENTENCES:\n{numbered}\n\nPASSAGES:\n{shown or '(none)'}"
         )
     except LLMError as e:
         return Judgement(reason=f"judge call failed: {e}"[:200]), 0.0
-    return parse_judgement(resp.text, n), resp.cost_usd
+    corr = parse_judgement(c_text, n)
+    faith = parse_judgement(f_text, n)
+    return (
+        Judgement(correctness=corr.correctness, reason=corr.reason, supported=faith.supported),
+        c_cost + f_cost,
+    )
+
+
+def judge_answer(
+    router: LLMRouter, item: GoldenItem, answer: Answer, design: str = "combined"
+) -> tuple[Judgement, float]:
+    """Returns the judgement and its cost. Network failures give an 'unjudged' result."""
+    return judge_texts(
+        router,
+        item.question,
+        item.reference_answer,
+        [c.sentence for c in answer.claims if c.kept],
+        [(s.number, s.chunk.text) for s in answer.cited_sources],
+        design,
+    )
