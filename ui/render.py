@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 
 _MARKER = re.compile(r"\[(\d+)\]")
+# Characters that make Markdown links, images or HTML. Escaped in model text so an
+# injected "![x](https://attacker/...)" shows as text instead of loading an image that
+# leaks data in its URL (Phase 6). The API's output guard should already have removed it;
+# this is the last layer, at the point where text becomes HTML.
+_MD_SPECIAL = re.compile(r"([\\`*_{}\[\]()<>!|])")
 
 REASONS = {
     "no_results": "No documents matched the question.",
@@ -30,8 +35,13 @@ def anchor(number: int) -> str:
 
 
 def link_citations(text: str) -> str:
-    """Turn [n] markers into Markdown links that jump to the source card below."""
-    return _MARKER.sub(lambda m: f"[[{m.group(1)}]](#{anchor(int(m.group(1)))})", text)
+    """Escape Markdown in the model's text, then turn [n] markers into links that jump to
+    the source card below. Only links we create ourselves survive."""
+    parts = _MARKER.split(text)  # odd positions are the captured citation numbers
+    return "".join(
+        f"[[{p}]](#{anchor(int(p))})" if i % 2 else _MD_SPECIAL.sub(r"\\\1", p)
+        for i, p in enumerate(parts)
+    )
 
 
 def source_label(src: dict) -> str:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 from pypdf import PdfReader
 
 from rag.ingestion.models import Document, Section
@@ -114,10 +114,32 @@ def load_text(path: Path, source: str) -> Document:
     return Document(source=source, title=title, doc_type="txt", sections=sections)
 
 
-def load_html(path: Path, source: str) -> Document:
+_HIDDEN_STYLE = re.compile(
+    r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])|opacity\s*:\s*0(?![.\d])",
+    re.I,
+)
+
+
+def _is_hidden(tag) -> bool:
+    return (
+        tag.has_attr("hidden")
+        or tag.get("aria-hidden") == "true"
+        or bool(_HIDDEN_STYLE.search(tag.get("style", "")))
+    )
+
+
+def load_html(path: Path, source: str, strip_hidden: bool = True) -> Document:
     soup = BeautifulSoup(path.read_text("utf-8"), "html.parser")
     for tag in soup(["script", "style", "nav", "footer"]):
         tag.decompose()  # navigation/script text would pollute the index
+    if strip_hidden:
+        # What a reader cannot see must not reach the model either: hidden text is the
+        # classic hiding place for injected instructions (Phase 6). Comments too.
+        for c in soup.find_all(string=lambda s: isinstance(s, Comment)):
+            c.extract()
+        for tag in [t for t in soup.find_all(True) if _is_hidden(t)]:
+            if not tag.decomposed:
+                tag.decompose()
     title = (soup.title.string if soup.title and soup.title.string else path.stem).strip()
     sections: list[Section] = []
     heading: str | None = None
@@ -157,16 +179,18 @@ def load_pdf(path: Path, source: str) -> Document:
 _LOADERS = {".md": load_markdown, ".txt": load_text, ".html": load_html, ".pdf": load_pdf}
 
 
-def load_document(path: Path, root: Path) -> Document:
+def load_document(path: Path, root: Path, strip_hidden: bool = True) -> Document:
     source = path.relative_to(root).as_posix()
+    if path.suffix.lower() == ".html":
+        return load_html(path, source, strip_hidden)
     return _LOADERS[path.suffix.lower()](path, source)
 
 
-def load_corpus(root: Path) -> list[Document]:
+def load_corpus(root: Path, strip_hidden: bool = True) -> list[Document]:
     """Load every supported file under root, skipping README files."""
     paths = sorted(
         p
         for p in root.rglob("*")
         if p.suffix.lower() in SUPPORTED and p.name.lower() != "readme.md"
     )
-    return [load_document(p, root) for p in paths]
+    return [load_document(p, root, strip_hidden) for p in paths]

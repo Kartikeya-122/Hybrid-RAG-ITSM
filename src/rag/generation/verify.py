@@ -12,7 +12,7 @@ import logging
 import re
 
 from rag.generation.models import Claim, Source
-from rag.generation.prompts import VERIFY_SYSTEM, verify_prompt
+from rag.generation.prompts import verify_prompt, verify_system
 from rag.llm import LLMError, LLMRequest, LLMResponse, LLMRouter
 
 log = logging.getLogger(__name__)
@@ -40,7 +40,11 @@ def parse_verdicts(text: str) -> dict[int, tuple[str, str]]:
 
 
 def verify_claims(
-    router: LLMRouter, claims: list[Claim], sources: list[Source], max_tokens: int
+    router: LLMRouter,
+    claims: list[Claim],
+    sources: list[Source],
+    max_tokens: int,
+    harden: bool = True,
 ) -> tuple[list[Claim], LLMResponse | None]:
     """Return updated claims plus the verifier's response (None if no call was needed)."""
     updated = []
@@ -63,8 +67,8 @@ def verify_claims(
         resp = router.complete(
             "verify",
             LLMRequest(
-                system=VERIFY_SYSTEM,
-                prompt=verify_prompt(to_check, sources),
+                system=verify_system(harden),
+                prompt=verify_prompt(to_check, sources, harden),
                 max_tokens=max_tokens,
                 json_mode=True,
             ),

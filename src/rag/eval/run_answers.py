@@ -90,6 +90,10 @@ def run_answer_eval(
         "models": {t: str(s.model_for(t)) for t in ("generate", "verify", "escalate", "judge")},
         "judge_design": s.judge_design,
         "thresholds": {"min_rerank_score": s.min_rerank_score, "min_confidence": s.min_confidence},
+        "security": {
+            k: getattr(s, k)
+            for k in ("injection_scan", "strip_hidden_html", "harden_prompt", "output_guard")
+        },
         "summary": summarise_answers(rows),
         "items": [r.model_dump() for r in rows],
     }
@@ -117,7 +121,8 @@ def answers_markdown(results: list[dict]) -> str:
         sm, c = r["summary"], r["config"]
         a = sm["answerable"]
         lines.append(
-            f"| {c['strategy']} / {c['mode']}{'+rerank' if c['rerank'] else ''} "
+            f"| {c['strategy']} / {c['mode']}{'+rerank' if c['rerank'] else ''}"
+            f"{' (' + c['tag'] + ')' if c.get('tag') else ''} "
             f"| {_p(a['correctness'])} (n={a['n']}) "
             f"| {a['correct']} / {a['partial']} / {a['incorrect']} / {a['false_refusals']} "
             f"| {sm['no_answer']['correct_refusals']}/{sm['no_answer']['n']} "

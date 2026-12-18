@@ -107,6 +107,13 @@ class Settings(BaseSettings):
     ollama_timeout_s: float = 300.0  # covers loading a model into the GPU on first use
     ollama_num_ctx: int = 8192  # context window in tokens; Ollama's default is too small
 
+    # --- security (Phase 6): defences against prompt injection, each switchable so the
+    # attack eval can measure every layer on its own. See docs/learning/phase-06-security.md.
+    injection_scan: bool = True  # quarantine documents containing injection text at ingest
+    strip_hidden_html: bool = True  # drop HTML a reader cannot see (display:none, hidden)
+    harden_prompt: bool = True  # untrusted-data rules, tag neutralising, reminder after data
+    output_guard: bool = True  # drop answer sentences with links, HTML or prompt text
+
     # --- API (Phase 5) ---
     # When set, POST /v1/ingest requires this value in the X-API-Key header.
     # Asking questions stays open; rebuilding the indexes does not.

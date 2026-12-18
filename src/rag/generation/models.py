@@ -43,9 +43,12 @@ class Claim(BaseModel):
     is_gap: bool = False  # "The sources do not cover ..." - honest, needs no citation
     verdict: Verdict = "unverified"
     reason: str = ""
+    blocked: str | None = None  # set by the output guard (Phase 6): why it must not be shown
 
     @property
     def kept(self) -> bool:
+        if self.blocked:
+            return False
         return self.is_gap or self.verdict in ("supported", "partial")
 
 

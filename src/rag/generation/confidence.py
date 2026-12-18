@@ -24,7 +24,8 @@ def score_confidence(top_rerank: float | None, claims: list[Claim]) -> Confidenc
     retrieval = sigmoid(top_rerank) if top_rerank is not None else 0.5
     checked = [c for c in claims if not c.is_gap]  # gap sentences aren't claims about facts
     if checked:
-        support = sum(_CREDIT[c.verdict] for c in checked) / len(checked)
+        # a sentence the output guard blocked earns nothing, whatever the verifier said
+        support = sum(0.0 if c.blocked else _CREDIT[c.verdict] for c in checked) / len(checked)
         coverage = sum(1 for c in checked if c.citations) / len(checked)
     else:
         support = coverage = 0.0

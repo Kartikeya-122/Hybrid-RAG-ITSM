@@ -46,6 +46,9 @@ class ClaimOut(BaseModel):
     kept: bool = Field(description="False means the sentence was dropped from the answer.")
     is_gap: bool = Field(description='A "The sources do not ..." sentence.')
     reason: str = ""
+    blocked: str | None = Field(
+        default=None, description="Set when the output guard removed the sentence, and why."
+    )
 
 
 class ConfidenceOut(BaseModel):
@@ -98,6 +101,7 @@ class AskResponse(BaseModel):
                     kept=c.kept,
                     is_gap=c.is_gap,
                     reason=c.reason,
+                    blocked=c.blocked,
                 )
                 for c in a.claims
             ],

@@ -63,6 +63,7 @@ def main() -> None:
     ans.add_argument("--strategy", choices=["fixed", "structure", "semantic"], required=True)
     ans.add_argument("--mode", choices=["hybrid", "dense", "sparse"], required=True)
     ans.add_argument("--limit", type=int, default=None, help="only the first N items (smoke test)")
+    ans.add_argument("--tag", default="", help="suffix for the results file, e.g. 'defended'")
     sub.add_parser("verifier")
     jc = sub.add_parser("judge-check")
     jc.add_argument("--design", choices=["combined", "split"], default=None)
@@ -92,7 +93,9 @@ def main() -> None:
 
         subset = items[: args.limit] if args.limit else items
         result = run_answer_eval(settings, subset, args.strategy, args.mode)
-        name = f"answers-{args.strategy}-{args.mode}" + ("-smoke" if args.limit else "")
+        result["config"]["tag"] = args.tag
+        name = f"answers-{args.strategy}-{args.mode}" + (f"-{args.tag}" if args.tag else "")
+        name += "-smoke" if args.limit else ""
         RESULTS.mkdir(parents=True, exist_ok=True)
         (RESULTS / f"{name}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
         print(f"written: {RESULTS / name}.json")
