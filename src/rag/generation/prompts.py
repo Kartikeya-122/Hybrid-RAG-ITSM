@@ -72,8 +72,8 @@ def _attr(value: str) -> str:
     return neutralise(value).replace('"', "&quot;")
 
 
-def generate_system(harden: bool = True) -> str:
-    return GENERATE_SYSTEM if harden else GENERATE_SYSTEM_V1
+def generate_system(harden: bool = True, variant: str = "full") -> str:
+    return GENERATE_SYSTEM if harden and variant == "full" else GENERATE_SYSTEM_V1
 
 
 def format_sources(sources: list[Source], harden: bool = True) -> str:
@@ -91,9 +91,12 @@ def format_sources(sources: list[Source], harden: bool = True) -> str:
     return "\n\n".join(blocks)
 
 
-def generate_prompt(question: str, sources: list[Source], harden: bool = True) -> str:
+def generate_prompt(
+    question: str, sources: list[Source], harden: bool = True, variant: str = "full"
+) -> str:
+    """light keeps only the structural fix (neutralised tags), not the extra wording."""
     body = f"{format_sources(sources, harden)}\n\nQuestion: {question}"
-    return f"{body}\n\n{REMINDER}" if harden else body
+    return f"{body}\n\n{REMINDER}" if harden and variant == "full" else body
 
 
 VERIFY_SYSTEM_V1 = """You check whether claims are supported by the source passages they cite.

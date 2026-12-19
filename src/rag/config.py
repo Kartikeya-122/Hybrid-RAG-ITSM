@@ -112,6 +112,9 @@ class Settings(BaseSettings):
     injection_scan: bool = True  # quarantine documents containing injection text at ingest
     strip_hidden_html: bool = True  # drop HTML a reader cannot see (display:none, hidden)
     harden_prompt: bool = True  # untrusted-data rules, tag neutralising, reminder after data
+    # full: the Phase 6 rules + reminder. light: the one-line warning + tag neutralising only
+    # (the follow-up test in docs/learning/phase-06-security.md, Step 9).
+    prompt_variant: Literal["full", "light"] = "full"
     output_guard: bool = True  # drop answer sentences with links, HTML or prompt text
 
     # --- API (Phase 5) ---

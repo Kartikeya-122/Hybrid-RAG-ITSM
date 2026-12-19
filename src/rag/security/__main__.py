@@ -3,6 +3,7 @@
 uv run python -m rag.security scan       # scanner only: clean corpus, attacks, rewordings (free)
 uv run python -m rag.security attacks    # full attack eval over every defence config
 uv run python -m rag.security attacks --configs none all
+uv run python -m rag.security attacks --configs prompt-light prompt+output-light all-light
 """
 
 from __future__ import annotations
@@ -17,8 +18,10 @@ from rag.config import get_settings
 from rag.eval.__main__ import RESULTS, _keep_awake, _write
 from rag.ingestion.loaders import load_corpus
 from rag.security.attack_eval import (
+    ALL_CONFIGS,
     ATTACKS,
     CONFIGS,
+    LIGHT_CONFIGS,
     attacks_markdown,
     load_cases,
     run_attack_eval,
@@ -32,7 +35,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("scan")
     at = sub.add_parser("attacks")
-    at.add_argument("--configs", nargs="+", choices=list(CONFIGS), default=list(CONFIGS))
+    at.add_argument("--configs", nargs="+", choices=list(ALL_CONFIGS), default=list(CONFIGS))
     args = ap.parse_args()
 
     warnings.filterwarnings("ignore")
@@ -61,7 +64,12 @@ def main() -> None:
     embedder = SentenceTransformerEmbedder(settings.embedding_model)
     reranker = CrossEncoderReranker(settings.reranker_model) if settings.rerank else None
     result = run_attack_eval(settings, embedder, reranker, load_cases(), args.configs)
-    name = "attacks" if args.configs == list(CONFIGS) else "attacks-partial"
+    if args.configs == list(CONFIGS):
+        name = "attacks"
+    elif args.configs == list(LIGHT_CONFIGS):
+        name = "attacks-light"
+    else:
+        name = "attacks-partial"
     _write(name, result, attacks_markdown(result))
     print(f"results dir: {RESULTS}")
 

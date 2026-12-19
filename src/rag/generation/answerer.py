@@ -151,8 +151,8 @@ class Answerer:
             gen = self.router.complete(
                 task,
                 LLMRequest(
-                    system=generate_system(harden),
-                    prompt=generate_prompt(question, sources, harden),
+                    system=generate_system(harden, self.settings.prompt_variant),
+                    prompt=generate_prompt(question, sources, harden, self.settings.prompt_variant),
                     max_tokens=max_tokens,
                 ),
             )

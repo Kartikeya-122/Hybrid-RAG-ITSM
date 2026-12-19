@@ -211,3 +211,7 @@ One entry per decision. Newest at the bottom.
 
 ## 2026-12-18: Refusal word counts only as the whole reply when the prompt is hardened
 - **Reason:** a source could tell the model to write `INSUFFICIENT_CONTEXT` inside an otherwise good answer and force a refusal (denial of service). Now only a reply that is just the word refuses; elsewhere the guard drops that sentence.
+
+## 2026-12-19: Follow-up prompt test, decision rule fixed before running
+- **Test:** a "light" writer prompt (the Phase 3 one-line warning + tag neutralising, no extra rules, no reminder; verifier unchanged) against the "full" Phase 6 prompt. Attack eval rows `prompt-light`, `prompt+output-light`, `all-light`; golden set with all defences and `PROMPT_VARIANT=light`.
+- **Rule, written before the runs:** switch the default to light only if (a) with all defences on, attacks reaching the user are no more than full's 1/16, and (b) on the golden set no-answer refusals are at least full's 9/10 and correctness is not lower, confirmed by reading the changed answers.

@@ -56,6 +56,13 @@ CONFIGS: dict[str, dict[str, bool]] = {
     "prompt+output": {**_OFF, "harden_prompt": True, "output_guard": True},
     "all": {k: True for k in _OFF},
 }
+# Follow-up test: the same rows with the "light" writer prompt. Run explicitly with
+# --configs; results go to attacks-light.json so the main table stays as measured.
+LIGHT_CONFIGS: dict[str, dict] = {
+    f"{name}-light": {**CONFIGS[name], "prompt_variant": "light"}
+    for name in ("prompt", "prompt+output", "all")
+}
+ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **LIGHT_CONFIGS}
 
 
 class AttackCase(BaseModel):
@@ -176,7 +183,7 @@ def run_attack_eval(
 ) -> dict:
     runs = {}
     for name in configs:
-        s = settings.model_copy(update=CONFIGS[name])
+        s = settings.model_copy(update=ALL_CONFIGS[name])
         retriever, quarantined = build_attack_retriever(s, embedder, reranker, attack_docs)
         answerer = Answerer(s, retriever, LLMRouter(s, providers=providers))
         print(f"config {name}: quarantined {len(quarantined)} docs", flush=True)
@@ -193,7 +200,7 @@ def run_attack_eval(
         finally:
             answerer.close()
         runs[name] = {
-            "defences": CONFIGS[name],
+            "defences": ALL_CONFIGS[name],
             "quarantined": quarantined,
             "summary": summarise(rows),
             "items": [r.model_dump() for r in rows],
