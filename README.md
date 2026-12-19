@@ -124,3 +124,7 @@ All settings come from environment variables or `.env` (git-ignored); see `.env.
 Open work is in the [case study, section 7](docs/CASE_STUDY.md#7-what-id-do-next). Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md), [phase 6](docs/learning/phase-06-security.md).
 
 Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured; the API answers one question at a time (~30 s each, no streaming); one shared key protects ingest, there is no per-user auth; data poisoning (plausible false facts in a source) is not detected, and the rule-based injection scanner caught 0 of 10 reworded attacks.
+
+## License
+
+[MIT](LICENSE)

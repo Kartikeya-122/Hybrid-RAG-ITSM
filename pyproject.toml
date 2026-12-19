@@ -3,6 +3,7 @@ name = "hybrid-rag-itsm"
 version = "0.1.0"
 description = "Production-grade RAG over ITSM documentation: hybrid search, citations and evals"
 authors = [{ name = "Kartikeya", email = "kartikeyadevgan122@gmail.com" }]
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
