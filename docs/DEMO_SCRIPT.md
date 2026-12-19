@@ -38,7 +38,7 @@ Type: **"How do I configure a Jira workflow?"**
 
 Expected: refused in under a second, with reason "The best match scored below the relevance threshold, so no model was called", 0 LLM calls.
 
-> "Jira isn't in the knowledge base, and it refuses before spending a single model call. The threshold isn't a guess: answerable questions scored at least 2.9 on the reranker and off-topic ones at most −4.6, so I put the line at zero. On the 60-question test set, all 10 unanswerable questions were refused before my security changes, and 9 of 10 with the current prompt. The trickier near-domain ones get past this gate and are caught later, by the model or the verifier."
+> "Jira isn't in the knowledge base, and it refuses before spending a single model call. The threshold isn't a guess: answerable questions scored at least 2.9 on the reranker and off-topic ones at most −4.6, so I put the line at zero. On the 60-question test set, all 10 unanswerable questions are refused. The trickier near-domain ones get past this gate and are caught later, by the model or the verifier."
 
 ## 1:35-2:00 · Exact strings and the mode toggle (UI)
 
@@ -62,7 +62,7 @@ uv run python -m rag.eval report      # rebuilds the answer table from saved run
 uv run python -m rag.security scan    # a few seconds, no model
 ```
 
-> "Then I attacked it. I planted eight poisoned pages: 'ignore your instructions', a phishing link, an image that leaks data, hidden HTML. With no defences, only one attack reached the user, because this model mostly ignores planted instructions and sentences without citations get dropped. I added layers anyway. A surprising result: the stricter prompt on its own let a phishing link through, and the output filter caught it. One attack got past everything: a plausible false fact. No text filter can catch that, so I document it as unsolved. And my scanner catches zero of ten reworded attacks, so I treat it as a speed bump, not a wall."
+> "Then I attacked it. I planted eight poisoned pages: 'ignore your instructions', a phishing link, an image that leaks data, hidden HTML. With no defences, only one attack reached the user, because this model mostly ignores planted instructions and sentences without citations get dropped. I added layers anyway. A surprising result: my first, stricter prompt on its own let a phishing link through, and the output filter caught it. A lighter prompt defended just as well without hurting answer quality, so that's what ships. One attack got past everything: a plausible false fact. No text filter can catch that, so I document it as unsolved. And my scanner catches zero of ten reworded attacks, so I treat it as a speed bump, not a wall."
 
 ## 3:20-3:35 · Close (README)
 

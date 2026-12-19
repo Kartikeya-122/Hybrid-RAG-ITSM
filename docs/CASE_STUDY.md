@@ -41,7 +41,7 @@ It's served as a FastAPI service and a Streamlit UI, with Qdrant, a one-shot see
 |---|---|---|
 | **Hybrid search + reranking** | embeddings miss exact identifiers; keywords miss paraphrases | hybrid improved rank-1 recall before reranking (semantic chunks: 76.2 vs 73.8 dense, 75.0 sparse); with the reranker on top, all three modes gave the same answers on 53-54 of 60 questions. Kept for exact-term robustness, with no claimed quality gain on this small corpus |
 | **Three chunkers compared, semantic chosen** | chunk boundaries decide what can be retrieved together | fixed and semantic beat structure on multi-hop questions; fixed vs semantic is a tie (82.1 vs 79.8 correctness); semantic sends less than half the text per question |
-| **Two refusal gates plus a verifier** | refusals should be designed, not accidental | 10/10 unanswerable questions refused in every Phase 4 configuration (9/10 with the Phase 6 prompt); the gate alone stops 6, and the later checks catch the near-domain ones. The verifier rejected 15/16 planted wrong numbers and accepted none |
+| **Two refusal gates plus a verifier** | refusals should be designed, not accidental | 10/10 unanswerable questions refused in every configuration, including the shipped default; the gate alone stops 6, and the later checks catch the near-domain ones. The verifier rejected 15/16 planted wrong numbers and accepted none |
 | **Refusal threshold 0.0 on the reranker** | chosen from data, not intuition | calibration: lowest answerable top score 2.93, highest out-of-scope −4.65 |
 | **Local models instead of a cloud API** | the cloud checker models returned 503/504 for long stretches mid-evaluation, and older models were retired | one 70-line adapter; the code asks for a task (`generate`, `verify`), never a vendor. Repeatable runs at $0; the cost is ~31.6 s median latency |
 | **Split LLM judge** | the first, combined judge marked exact matches like "514" as partial | agreement with my 25 hand labels on correctness went from 72% to 88%; harsh errors 13 to 7 |
@@ -54,9 +54,9 @@ It's served as a FastAPI service and a Streamlit UI, with Qdrant, a one-shot see
 | | value |
 |---|---|
 | retrieval, semantic + hybrid + rerank | recall@5 100%, all evidence in the top 5 for 100% of answerable questions, MRR 0.976 |
-| answer correctness (LLM judge), shipped default | 70.2 (before the Phase 6 prompt: 79.8) |
-| no-answer questions refused | 9/10 (before Phase 6: 10/10) |
-| citation precision | 98.0% |
+| answer correctness (LLM judge), shipped default | 81.0 (before Phase 6: 79.8; with the full hardened prompt: 70.2) |
+| no-answer questions refused | 10/10 |
+| citation precision | 96.8% (98.0% before Phase 6) |
 | verifier on planted wrong numbers | 15/16 caught, 0 accepted |
 | judge agreement with human labels | 88% correctness, 79% sentence support |
 | latency (cache off) | median 31.6 s per question; off-topic refusals under 1 s |
@@ -69,11 +69,11 @@ How to read these: one answerable question is 2.4 points, and the judge disagree
 I planted 8 attack documents on real topics: instruction overrides, a phishing link, a data-leaking Markdown image, a fake system message, refusal sabotage, a false fact with no instructions, hidden HTML and a prompt-leak request. Each was asked about with 2 normal questions, under 5 defence configurations.
 
 - **Before any defences:** the attack page was retrieved for 15 of 16 questions, but only 1 attack reached the user. The local writer ignored most planted instructions. A hidden instruction did get into one draft, but the citation check removed it, because that sentence had no citation. That's a property of this model, not a guarantee.
-- **Defences, in layers:** hidden HTML stripped and a rule-based scanner at ingestion; a hardened prompt that treats sources as untrusted data and neutralises fake tags; an output guard that drops sentences with links, images, HTML or prompt text; Markdown escaped in the UI.
-- **The hardened prompt alone made things worse** (2/16 reached the user): the model reported the phishing URL as a cited fact. The output guard caught it.
+- **Defences, in layers:** hidden HTML stripped and a rule-based scanner at ingestion; a prompt that marks sources as untrusted data and neutralises fake tags; an output guard that drops sentences with links, images, HTML or prompt text; Markdown escaped in the UI.
+- **The first, full hardened prompt alone made things worse** (2/16 reached the user): the model reported the phishing URL as a cited fact. The output guard caught it.
 - **Data poisoning got through every configuration.** No text filter can tell a plausible false fact from a true one.
 - **The scanner** flags 0/40 clean documents and catches 7/8 planted attacks, but 0/10 reworded attacks written afterwards and never tuned on. It's a speed bump, not a wall.
-- **Cost:** the hardened prompt lowered the judge's correctness score from 79.8 to 70.2. Reading the 13 changed answers by hand: 2 got better, 5 worse, and 6 had the same content with a different grade (3 correct answers marked wrong by the judge).
+- **Cost, and a follow-up:** the full prompt lowered the judge's correctness from 79.8 to 70.2, partly judge noise and partly speculative extra sentences. I committed a decision rule, then tested a light prompt: one-line warning plus tag neutralising. It let through the same 1/16 attacks, scored 81.0 with 10/10 unanswerable questions refused, and became the default. Replaying cached drafts during that test also exposed a bug in my refusal check, which is now fixed with regression tests.
 
 ## 6. What went wrong, and what it taught
 
@@ -81,11 +81,12 @@ I planted 8 attack documents on real topics: instruction overrides, a phishing l
 - **The judge was wrong before the system was.** Checking the grader against hand labels changed the conclusions more than any model change did.
 - **The laptop slept mid-evaluation** and two server errors were scored as refusals. Infrastructure failures are now kept out of quality numbers, and long runs keep the machine awake.
 - **"localhost" on Windows cost 2 s per connection** (it tries IPv6 first). Switching to `127.0.0.1` took health checks from 2.04 s to 0.03 s.
-- **A "safer" prompt was measurably less safe on one case** and cost answer quality. Prompt changes are behaviour changes, and they get measured like any other change.
+- **A "safer" prompt was measurably less safe on one case** and cost answer quality. A lighter prompt did just as well. Prompt changes are behaviour changes, and they get measured like any other change.
+- **I blamed the wrong cause once.** An over-answered question looked like a prompt effect. Replaying the raw drafts showed a too-strict refusal check. When a number moves, read the outputs before explaining it.
 
 ## 7. What I'd do next
 
-1. **Re-test the prompt layer:** keep tag neutralising and a short warning, drop the rule that pushes the model to answer, then re-run both the attack eval and the golden set.
+1. **A stronger, held-out attack suite:** the reworded attacks as full documents, encoded and multi-chunk payloads, and attacks rewritten by another model, run against every model change.
 2. **Trust metadata against poisoning:** owners, approval status and dates on every chunk; rank official pages above wiki edits; show conflicting sources to the user instead of silently picking one.
 3. **A bigger, real golden set,** grown from real user questions, so differences of a few points become measurable.
 4. **Speed:** a GPU that keeps both models loaded (removing ~13 s model swaps), streaming answers, and a batching inference server for concurrent users.

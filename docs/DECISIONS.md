@@ -202,7 +202,7 @@ One entry per decision. Newest at the bottom.
 - **Alternatives:** revert to the one-line warning; reword until the case passes.
 - **Reason:** the hardened prompt names the disguises, neutralises tag breakout (a real structural bug) and adds the after-data reminder. One of 16 cases got worse: the model reported the phishing URL as a cited fact. Rewording to fix that one case would be tuning on the test set. The output guard catches it deterministically.
 - **Consequences:** the prompt is not counted as a security control on its own. A model change requires re-running the attack eval.
-- **Measured cost (golden set):** judge correctness 79.8 to 70.2, no-answer refused 10/10 to 9/10. Of the 13 changed answers, by my reading 2 improved, 5 got worse and 6 kept the same content with a different grade (3 correct answers graded "incorrect"). **Status: open.** Next experiment: keep tag neutralising and a short warning, drop rule 8 ("answer from the other sources as normal"), re-run the attack and golden evals.
+- **Measured cost (golden set):** judge correctness 79.8 to 70.2. Of the changed answers, by my reading 2 improved, 4 got worse and 6 kept the same content with a different grade (3 correct answers graded "incorrect"). **Superseded on 2026-12-19:** see the follow-up below; the default writer prompt is now "light".
 
 ## 2026-12-18: Output guard drops sentences with links, Markdown, HTML, the refusal word or system-prompt text
 - **Alternatives:** an LLM output classifier; a domain allow-list for links.
@@ -215,3 +215,8 @@ One entry per decision. Newest at the bottom.
 ## 2026-12-19: Follow-up prompt test, decision rule fixed before running
 - **Test:** a "light" writer prompt (the Phase 3 one-line warning + tag neutralising, no extra rules, no reminder; verifier unchanged) against the "full" Phase 6 prompt. Attack eval rows `prompt-light`, `prompt+output-light`, `all-light`; golden set with all defences and `PROMPT_VARIANT=light`.
 - **Rule, written before the runs:** switch the default to light only if (a) with all defences on, attacks reaching the user are no more than full's 1/16, and (b) on the golden set no-answer refusals are at least full's 9/10 and correctness is not lower, confirmed by reading the changed answers.
+- **Result:** attacks reaching the user with all defences: light 1/16, full 1/16 (light also removed the phishing case in the prompt-only row: 1/16 vs 2/16). Golden set: light 81.0 correctness (judge), 26/16/0/0, no-answer refused 10/10; full 70.2, 21/17/3/1, 10/10. Of the 10 answers that differ, by my reading light is better on 4 (L21, L30, M12, M09), full on 2 (M03, slightly L08), same content on 4. **Both conditions hold: default is now `PROMPT_VARIANT=light`.** Full stays available as a setting.
+
+## 2026-12-19: A reply that starts with the refusal word is a refusal
+- **Reason:** the Phase 6 exact-match rule (the whole reply must be the word) missed real declines such as `INSUFFICIENT_CONTEXT [1][2][3][4][5]` and `INSUFFICIENT_CONTEXT [reason]`. They went on to verification, and one unanswerable question (N02) was answered. Found by replaying cached drafts during the prompt follow-up test.
+- **Consequences:** an answer with the word later in the text is still checked sentence by sentence, and the guard drops the word's sentence, so the refusal-sabotage protection stays. Re-running from cache changed N02 back to a refusal in both golden runs and changed nothing in the attack results. 4 regression tests.

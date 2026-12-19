@@ -37,7 +37,7 @@ flowchart TD
     subgraph generation [Phase 3: grounded generation, built]
         G1{"gate 1<br/>top rerank >= 0?"}
         G1 -- no --> IDK["I don't know<br/>+ refusal reason"]
-        G1 -- yes --> GEN["generate<br/>numbered sources, cite every sentence<br/>L2: untrusted-data rules, tags neutralised, reminder"]
+        G1 -- yes --> GEN["generate<br/>numbered sources, cite every sentence<br/>L2: tags neutralised + untrusted-data warning<br/>(longer rules optional: PROMPT_VARIANT)"]
         GEN -- INSUFFICIENT_CONTEXT --> IDK
         GEN --> CIT["parse claims + citations<br/>(code, free)"]
         CIT --> VER["verify claims<br/>(LLM, fails closed)"]
@@ -96,4 +96,4 @@ flowchart TD
 - **api**: `RagService` loads the pipeline once at start-up and runs questions and ingests in a worker thread behind one lock; `create_app` exposes a validated, versioned contract (OpenAPI at `/docs`) and accepts a fake service in tests.
 - **ui**: a Streamlit HTTP client of the API, packaged separately.
 - **deployment**: Compose runs Qdrant (server), a one-shot idempotent seed job, the API and the UI; Ollama runs on the host.
-- **security**: the ingestion scanner (rules, whole-document quarantine), the output guard (per-sentence checks after verification), and the attack eval, which builds a throw-away index from corpus plus attack documents through the production ingestion path and runs every defence configuration. Each defence is a setting (`INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`), all on by default.
+- **security**: the ingestion scanner (rules, whole-document quarantine), the output guard (per-sentence checks after verification), and the attack eval, which builds a throw-away index from corpus plus attack documents through the production ingestion path and runs every defence configuration. Each defence is a setting (`INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`), all on by default, plus `PROMPT_VARIANT` (light by default, full adds the longer rules).

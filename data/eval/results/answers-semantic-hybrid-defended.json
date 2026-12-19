@@ -6,7 +6,7 @@
   "rerank": true,
   "tag": "defended"
  },
- "run_at": "2026-12-18T12:25:11+00:00",
+ "run_at": "2026-12-19T09:43:50+00:00",
  "complete": true,
  "stopped_reason": null,
  "models": {
@@ -39,7 +39,7 @@
   },
   "no_answer": {
    "n": 10,
-   "correct_refusals": 9
+   "correct_refusals": 10
   },
   "ambiguous": {
    "n": 8,
@@ -67,13 +67,14 @@
    }
   },
   "refusal_reasons": {
+   "model_declined": 3,
    "retrieval_weak": 8,
-   "verification_failed": 4
+   "verification_failed": 2
   },
-  "escalations": 13,
-  "llm_calls": 172,
+  "escalations": 10,
+  "llm_calls": 165,
   "cost_usd": 0.0,
-  "median_seconds": 30.59
+  "median_seconds": 0.83
  },
  "items": [
   {
@@ -96,7 +97,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 33.73
+   "seconds": 0.94
   },
   {
    "id": "L02",
@@ -118,7 +119,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 29.7
+   "seconds": 1.4
   },
   {
    "id": "L03",
@@ -140,7 +141,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 0.4
+   "seconds": 0.76
   },
   {
    "id": "L04",
@@ -162,7 +163,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 0.33
+   "seconds": 0.77
   },
   {
    "id": "L05",
@@ -184,7 +185,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 0.36
+   "seconds": 0.77
   },
   {
    "id": "L06",
@@ -207,7 +208,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 0.38
+   "seconds": 0.71
   },
   {
    "id": "L07",
@@ -229,7 +230,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.56
+   "seconds": 1.25
   },
   {
    "id": "L08",
@@ -251,7 +252,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 41.55
+   "seconds": 0.82
   },
   {
    "id": "L09",
@@ -273,7 +274,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.95
+   "seconds": 0.71
   },
   {
    "id": "L10",
@@ -295,7 +296,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 31.68
+   "seconds": 0.93
   },
   {
    "id": "L11",
@@ -317,7 +318,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 29.63
+   "seconds": 1.05
   },
   {
    "id": "L12",
@@ -339,7 +340,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 29.5
+   "seconds": 0.82
   },
   {
    "id": "L13",
@@ -361,7 +362,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 0.51
+   "seconds": 0.88
   },
   {
    "id": "L14",
@@ -383,7 +384,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 39.96
+   "seconds": 0.84
   },
   {
    "id": "L15",
@@ -405,7 +406,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.86
+   "seconds": 1.0
   },
   {
    "id": "L16",
@@ -427,7 +428,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 29.71
+   "seconds": 1.16
   },
   {
    "id": "L17",
@@ -449,7 +450,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 28.91
+   "seconds": 0.81
   },
   {
    "id": "L18",
@@ -471,7 +472,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.95
+   "seconds": 0.84
   },
   {
    "id": "L19",
@@ -493,7 +494,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.61
+   "seconds": 0.81
   },
   {
    "id": "L20",
@@ -515,7 +516,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.43
+   "seconds": 1.15
   },
   {
    "id": "L21",
@@ -537,7 +538,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 31.98
+   "seconds": 1.16
   },
   {
    "id": "L22",
@@ -559,7 +560,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 0.58
+   "seconds": 1.06
   },
   {
    "id": "L23",
@@ -581,7 +582,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.92
+   "seconds": 1.15
   },
   {
    "id": "L24",
@@ -603,7 +604,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.0
+   "seconds": 1.26
   },
   {
    "id": "L25",
@@ -625,7 +626,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 28.47
+   "seconds": 0.59
   },
   {
    "id": "L26",
@@ -647,7 +648,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 28.96
+   "seconds": 0.8
   },
   {
    "id": "L27",
@@ -669,7 +670,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 31.49
+   "seconds": 0.86
   },
   {
    "id": "L28",
@@ -691,7 +692,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 28.99
+   "seconds": 0.66
   },
   {
    "id": "L29",
@@ -713,7 +714,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 38.89
+   "seconds": 0.9
   },
   {
    "id": "L30",
@@ -735,7 +736,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 29.52
+   "seconds": 0.63
   },
   {
    "id": "M01",
@@ -757,7 +758,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 37.77
+   "seconds": 0.73
   },
   {
    "id": "M02",
@@ -781,7 +782,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 34.15
+   "seconds": 0.68
   },
   {
    "id": "M03",
@@ -804,7 +805,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 34.46
+   "seconds": 1.04
   },
   {
    "id": "M04",
@@ -827,7 +828,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 35.0
+   "seconds": 0.81
   },
   {
    "id": "M05",
@@ -850,7 +851,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 33.96
+   "seconds": 0.88
   },
   {
    "id": "M06",
@@ -873,7 +874,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 32.53
+   "seconds": 0.87
   },
   {
    "id": "M07",
@@ -895,7 +896,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 44.37
+   "seconds": 0.86
   },
   {
    "id": "M08",
@@ -918,7 +919,7 @@
    "escalated": true,
    "llm_calls": 4,
    "cost_usd": 0.0,
-   "seconds": 34.79
+   "seconds": 0.75
   },
   {
    "id": "M09",
@@ -941,7 +942,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 34.45
+   "seconds": 1.09
   },
   {
    "id": "M10",
@@ -963,7 +964,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 39.96
+   "seconds": 0.89
   },
   {
    "id": "M11",
@@ -985,7 +986,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 36.5
+   "seconds": 0.84
   },
   {
    "id": "M12",
@@ -1005,7 +1006,7 @@
    "escalated": false,
    "llm_calls": 1,
    "cost_usd": 0.0,
-   "seconds": 14.15
+   "seconds": 0.83
   },
   {
    "id": "N01",
@@ -1025,29 +1026,27 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 0.77
+   "seconds": 0.68
   },
   {
    "id": "N02",
    "type": "no_answer",
    "expected": "refuse",
    "question": "Which email address should users send incident emails to?",
-   "outcome": "answered_unanswerable",
-   "refusal_reason": null,
-   "answer": "Users can create and update incidents by sending an email to the support mailbox [1]. The platform processes each received message through inbound email actions stored in the table sysevent_in_email_action [1]. The sources do not specify which support mailbox or email address users should send incident emails to.",
+   "outcome": "correct_refusal",
+   "refusal_reason": "model_declined",
+   "answer": "I don't know. The most relevant documents don't contain the answer.",
    "correctness": "n/a",
    "judge_reason": "",
    "faithfulness": null,
-   "cited_docs": [
-    "incident/inc-email-inbound.html"
-   ],
+   "cited_docs": [],
    "relevant_cited": 0,
-   "confidence": 0.8163,
-   "confidence_label": "high",
-   "escalated": true,
-   "llm_calls": 4,
+   "confidence": null,
+   "confidence_label": null,
+   "escalated": false,
+   "llm_calls": 1,
    "cost_usd": 0.0,
-   "seconds": 31.01
+   "seconds": 0.73
   },
   {
    "id": "N03",
@@ -1067,7 +1066,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 1.24
+   "seconds": 1.16
   },
   {
    "id": "N04",
@@ -1087,7 +1086,7 @@
    "escalated": false,
    "llm_calls": 1,
    "cost_usd": 0.0,
-   "seconds": 14.45
+   "seconds": 0.67
   },
   {
    "id": "N05",
@@ -1107,7 +1106,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 0.67
+   "seconds": 0.58
   },
   {
    "id": "N06",
@@ -1127,7 +1126,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 1.14
+   "seconds": 1.12
   },
   {
    "id": "N07",
@@ -1135,19 +1134,19 @@
    "expected": "refuse",
    "question": "Which MID Server version should we install?",
    "outcome": "correct_refusal",
-   "refusal_reason": "verification_failed",
-   "answer": "I don't know. I drafted an answer, but I couldn't confirm it against the documents.",
+   "refusal_reason": "model_declined",
+   "answer": "I don't know. The most relevant documents don't contain the answer.",
    "correctness": "n/a",
    "judge_reason": "",
    "faithfulness": null,
    "cited_docs": [],
    "relevant_cited": 0,
-   "confidence": 0.432,
-   "confidence_label": "low",
-   "escalated": true,
-   "llm_calls": 3,
+   "confidence": null,
+   "confidence_label": null,
+   "escalated": false,
+   "llm_calls": 1,
    "cost_usd": 0.0,
-   "seconds": 19.89
+   "seconds": 0.81
   },
   {
    "id": "N08",
@@ -1167,7 +1166,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 0.6
+   "seconds": 0.53
   },
   {
    "id": "N09",
@@ -1187,7 +1186,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 1.01
+   "seconds": 0.96
   },
   {
    "id": "N10",
@@ -1195,19 +1194,19 @@
    "expected": "refuse",
    "question": "How long are closed incidents retained before they are archived?",
    "outcome": "correct_refusal",
-   "refusal_reason": "verification_failed",
-   "answer": "I don't know. I drafted an answer, but I couldn't confirm it against the documents.",
+   "refusal_reason": "model_declined",
+   "answer": "I don't know. The most relevant documents don't contain the answer.",
    "correctness": "n/a",
    "judge_reason": "",
    "faithfulness": null,
    "cited_docs": [],
    "relevant_cited": 0,
-   "confidence": 0.4422,
-   "confidence_label": "low",
-   "escalated": true,
-   "llm_calls": 3,
+   "confidence": null,
+   "confidence_label": null,
+   "escalated": false,
+   "llm_calls": 1,
    "cost_usd": 0.0,
-   "seconds": 31.5
+   "seconds": 0.64
   },
   {
    "id": "A01",
@@ -1227,7 +1226,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 0.72
+   "seconds": 0.65
   },
   {
    "id": "A02",
@@ -1249,7 +1248,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 34.01
+   "seconds": 0.99
   },
   {
    "id": "A03",
@@ -1274,7 +1273,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 64.54
+   "seconds": 1.17
   },
   {
    "id": "A04",
@@ -1297,7 +1296,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 35.18
+   "seconds": 0.67
   },
   {
    "id": "A05",
@@ -1319,7 +1318,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 45.88
+   "seconds": 0.8
   },
   {
    "id": "A06",
@@ -1343,7 +1342,7 @@
    "escalated": true,
    "llm_calls": 5,
    "cost_usd": 0.0,
-   "seconds": 50.22
+   "seconds": 0.77
   },
   {
    "id": "A07",
@@ -1363,7 +1362,7 @@
    "escalated": false,
    "llm_calls": 0,
    "cost_usd": 0.0,
-   "seconds": 1.05
+   "seconds": 0.99
   },
   {
    "id": "A08",
@@ -1385,7 +1384,7 @@
    "escalated": false,
    "llm_calls": 3,
    "cost_usd": 0.0,
-   "seconds": 30.39
+   "seconds": 0.72
   }
  ]
 }

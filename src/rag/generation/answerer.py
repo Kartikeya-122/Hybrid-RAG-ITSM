@@ -171,11 +171,14 @@ class Answerer:
         base = {"draft": draft, "model": gen.model, "cost_usd": gen.cost_usd, "llm_calls": 1}
         if not draft:
             return _Attempt(**base, claims=[], confidence=None, refusal="generation_failed")
-        if draft.strip(" .\"'`") == INSUFFICIENT or (INSUFFICIENT in draft and not harden):
+        declined = draft.lstrip(" \"'`*").startswith(INSUFFICIENT)
+        if declined or (INSUFFICIENT in draft and not harden):
             return _Attempt(**base, claims=[], confidence=None, refusal="model_declined")
-        # Hardened: the sentinel only counts as a refusal when it is the whole reply. A draft
-        # that answers AND contains the sentinel (a source told the model to write it) keeps
-        # its real sentences; the output guard drops the sentinel sentence itself.
+        # Hardened: the sentinel counts as a refusal when the reply STARTS with it - models
+        # decline with extras such as "INSUFFICIENT_CONTEXT [1][2]" or a bracketed reason
+        # (an exact-match check missed those, found in the prompt follow-up test). A draft
+        # that answers first and contains the sentinel later (a source may have told the model
+        # to write it) keeps its real sentences; the output guard drops the sentinel sentence.
 
         claims = parse_claims(draft, len(sources))
         claims, ver = verify_claims(self.router, claims, sources, max_tokens, harden)

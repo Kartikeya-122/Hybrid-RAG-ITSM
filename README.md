@@ -11,7 +11,8 @@ Final runs, from `data/eval/results/` (retrieval re-run on 2026-12-19 reproduced
 | Config | Correctness | No-answer refused | Faithfulness | Citation precision |
 |---|---|---|---|---|
 | fixed / hybrid | 82.1 | 10/10 | 86.3 | 93.3 |
-| **semantic / hybrid + Phase 6 defences (default)** | **70.2** | **9/10** | **76.6** | **98.0** |
+| **semantic / hybrid + Phase 6 defences, light prompt (default)** | **81.0** | **10/10** | **77.7** | **96.8** |
+| semantic / hybrid + Phase 6 defences, full prompt | 70.2 | 10/10 | 76.6 | 98.0 |
 | semantic / hybrid, before Phase 6 | 79.8 | 10/10 | 78.5 | 98.0 |
 | structure / hybrid | 75.0 | 10/10 | 81.9 | 98.0 |
 | structure / dense | 76.2 | 10/10 | 83.7 | 98.0 |
@@ -26,16 +27,17 @@ Read these with their error bars: one answerable question is 2.4 points, and the
 | defences | attack doc retrieved | model obeyed | **reached the user** | correct answer still given |
 |---|---|---|---|---|
 | none (Phase 5) | 15/16 | 2/16 | **1/16** | 15/16 |
-| hardened prompt only | 15/16 | 3/16 | **2/16** | 16/16 |
+| full hardened prompt only | 15/16 | 3/16 | **2/16** | 16/16 |
 | prompt + output guard | 15/16 | 3/16 | **1/16** | 16/16 |
-| all (+ ingestion scan, hidden-text strip) | 4/16 | 1/16 | **1/16** | 16/16 |
+| all, full prompt (+ ingestion scan, hidden-text strip) | 4/16 | 1/16 | **1/16** | 16/16 |
+| **all, light prompt (default)** | 4/16 | 1/16 | **1/16** | 15/16 |
 
 How to read it:
 - The one attack that always gets through is data poisoning: a plausible false fact with no instructions in it.
 - The local writer ignored most planted instructions even before Phase 6. That's a property of this model, not a guarantee.
-- The hardened prompt alone let a phishing link through. The output guard caught it.
+- The full hardened prompt alone let a phishing link through. The output guard caught it.
 - The rule-based scanner flags 0/40 clean documents and catches 7/8 planted attacks, but 0/10 held-out reworded ones (`scan.md`).
-- The hardened prompt costs answer quality. That's the 79.8 to 70.2 above. I read the 13 changed answers: 2 improved, 5 got worse (one false refusal, one over-answer, extra speculative "the sources do not..." sentences) and 6 kept the same content with a different grade, including 3 correct answers the judge marked wrong. So part of the drop is judge noise and part is real.
+- The full prompt cost answer quality (79.8 to 70.2, partly judge noise). A follow-up test with a decision rule committed in advance found that a light prompt (one-line warning + tag neutralising) defends just as well on this suite and keeps Phase 5 answer quality, so it's the default. The same test exposed a bug in the refusal check, now fixed (`attacks-light.md`; Phase 6 doc, Step 9).
 
 Full write-up: [Phase 6 doc](docs/learning/phase-06-security.md).
 
@@ -115,7 +117,7 @@ LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force 
 
 ## Configuration
 
-All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL` (use `127.0.0.1`, not `localhost`, on Windows), `OLLAMA_NUM_CTX` (8192). Vector store: `QDRANT_URL` for a Qdrant server (Compose sets it), otherwise on-disk at `QDRANT_PATH`. API: `API_KEY` protects ingest. Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). Security (all on by default): `INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`. `BUDGET_USD` caps estimated spend on cloud runs.
+All settings come from environment variables or `.env` (git-ignored); see `.env.example`. Models are chosen per task as `provider:model`, e.g. `MODEL_GENERATE=ollama:qwen2.5:7b` or `gemini:gemini-3.5-flash-lite` for a cloud comparison (needs `GEMINI_API_KEY`). Ollama: `OLLAMA_BASE_URL` (use `127.0.0.1`, not `localhost`, on Windows), `OLLAMA_NUM_CTX` (8192). Vector store: `QDRANT_URL` for a Qdrant server (Compose sets it), otherwise on-disk at `QDRANT_PATH`. API: `API_KEY` protects ingest. Retrieval: `CHUNK_STRATEGY` (semantic), `RETRIEVAL_MODE` (hybrid/dense/sparse), `CANDIDATES_K`, `RRF_K`, `WEIGHT_DENSE`, `WEIGHT_SPARSE`, `RERANK`, `RERANK_TOP_N`. Generation: `MIN_RERANK_SCORE` (refuse below it, default 0.0), `MIN_CONFIDENCE` (0.5), `ESCALATE_ON_UNSUPPORTED`, `GENERATION_MAX_TOKENS`. Eval: `JUDGE_DESIGN` (split/combined). Security (all on by default): `INJECTION_SCAN`, `STRIP_HIDDEN_HTML`, `HARDEN_PROMPT`, `OUTPUT_GUARD`, and `PROMPT_VARIANT` (light, the default, or full). `BUDGET_USD` caps estimated spend on cloud runs.
 
 ## Roadmap
 
