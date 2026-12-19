@@ -2,11 +2,11 @@
 
 Retrieval-Augmented Generation over IT service management documentation, with hybrid (dense + BM25) search, reranking, cited answers, an honest "I don't know" path, and a repeatable evaluation suite. Runs fully locally: Ollama for the LLMs, local embedding and reranking models, local Qdrant.
 
-**Status:** Phases 0-6 complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation, API/UI/Docker, prompt-injection defences). Next: portfolio polish.
+**Status:** all phases complete (foundation, ingestion, hybrid retrieval, grounded generation, evaluation, API/UI/Docker, prompt-injection defences, write-up). Start with the [case study](docs/CASE_STUDY.md); [demo script](docs/DEMO_SCRIPT.md); [interview master](docs/learning/INTERVIEW_MASTER.md).
 
 ## Results
 
-From `data/eval/results/` (60-question human-approved golden set: 42 answerable, 10 with no answer in the corpus, 8 ambiguous). Default config is semantic / hybrid + rerank with the Phase 6 defences on. Writer `qwen2.5:7b`, verifier and judge `llama3.1:8b`, all local.
+Final runs, from `data/eval/results/` (retrieval re-run on 2026-12-19 reproduced every metric exactly; 60-question human-approved golden set: 42 answerable, 10 with no answer in the corpus, 8 ambiguous). Default config is semantic / hybrid + rerank with the Phase 6 defences on. Writer `qwen2.5:7b`, verifier and judge `llama3.1:8b`, all local.
 
 | Config | Correctness | No-answer refused | Faithfulness | Citation precision |
 |---|---|---|---|---|
@@ -111,6 +111,7 @@ LLM replies are cached in `.cache/llm`, so re-runs are fast; delete it to force 
 | `tests/` | pytest suite; fakes only, never a real model |
 | `docs/learning/` | Phase-by-phase teaching docs with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `ARCHITECTURE.md` | Decision log, terms, system diagram |
+| `docs/CASE_STUDY.md`, `DEMO_SCRIPT.md`, `learning/INTERVIEW_MASTER.md` | Project write-up, 3.5-minute demo script, best 30 interview questions |
 
 ## Configuration
 
@@ -118,6 +119,6 @@ All settings come from environment variables or `.env` (git-ignored); see `.env.
 
 ## Roadmap
 
-Phase 7 portfolio polish. Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md), [phase 6](docs/learning/phase-06-security.md).
+Open work is in the [case study, section 7](docs/CASE_STUDY.md#7-what-id-do-next). Learning docs: [phase 0](docs/learning/phase-00-setup.md), [phase 1](docs/learning/phase-01-ingestion.md), [phase 2](docs/learning/phase-02-retrieval.md), [phase 3](docs/learning/phase-03-generation.md), [phase 4](docs/learning/phase-04-evaluation.md), [phase 5](docs/learning/phase-05-serving.md), [phase 6](docs/learning/phase-06-security.md).
 
 Known limitations: 7-8B local models; the verifier missed one real fact swap (a 404 cause given for a 403); escalation retries with the checker's model family, so an escalated answer is checked by its own family; the golden set is small (60) and synthetic; only 2-4 answers per config are "medium" confidence, so calibration below "high" is unmeasured; the API answers one question at a time (~30 s each, no streaming); one shared key protects ingest, there is no per-user auth; data poisoning (plausible false facts in a source) is not detected, and the rule-based injection scanner caught 0 of 10 reworded attacks.

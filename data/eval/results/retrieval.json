@@ -1,6 +1,6 @@
 {
  "kind": "retrieval",
- "run_at": "2026-12-18T06:48:45+00:00",
+ "run_at": "2026-12-19T09:20:28+00:00",
  "golden_items": 60,
  "settings": {
   "embedding_model": "BAAI/bge-small-en-v1.5",
@@ -19,7 +19,7 @@
    "config": "dense",
    "chunks": 53,
    "chunks_hash": "16dea2e298bb",
-   "median_ms": 32.4,
+   "median_ms": 17.4,
    "mean_ctx_words_top5": 566.2,
    "answerable": {
     "n": 42,
@@ -552,7 +552,7 @@
    "config": "sparse",
    "chunks": 53,
    "chunks_hash": "16dea2e298bb",
-   "median_ms": 0.4,
+   "median_ms": 0.3,
    "mean_ctx_words_top5": 608.0,
    "answerable": {
     "n": 42,
@@ -1085,7 +1085,7 @@
    "config": "hybrid",
    "chunks": 53,
    "chunks_hash": "16dea2e298bb",
-   "median_ms": 33.2,
+   "median_ms": 17.7,
    "mean_ctx_words_top5": 604.7,
    "answerable": {
     "n": 42,
@@ -1618,7 +1618,7 @@
    "config": "hybrid+rerank",
    "chunks": 53,
    "chunks_hash": "16dea2e298bb",
-   "median_ms": 1153.3,
+   "median_ms": 668.3,
    "mean_ctx_words_top5": 585.4,
    "answerable": {
     "n": 42,
@@ -2151,7 +2151,7 @@
    "config": "dense",
    "chunks": 120,
    "chunks_hash": "df04b20869d4",
-   "median_ms": 34.4,
+   "median_ms": 18.4,
    "mean_ctx_words_top5": 229.2,
    "answerable": {
     "n": 42,
@@ -2684,7 +2684,7 @@
    "config": "sparse",
    "chunks": 120,
    "chunks_hash": "df04b20869d4",
-   "median_ms": 0.5,
+   "median_ms": 0.4,
    "mean_ctx_words_top5": 243.3,
    "answerable": {
     "n": 42,
@@ -3217,7 +3217,7 @@
    "config": "hybrid",
    "chunks": 120,
    "chunks_hash": "df04b20869d4",
-   "median_ms": 35.9,
+   "median_ms": 17.3,
    "mean_ctx_words_top5": 232.6,
    "answerable": {
     "n": 42,
@@ -3750,7 +3750,7 @@
    "config": "hybrid+rerank",
    "chunks": 120,
    "chunks_hash": "df04b20869d4",
-   "median_ms": 823.0,
+   "median_ms": 401.3,
    "mean_ctx_words_top5": 238.8,
    "answerable": {
     "n": 42,
@@ -4283,7 +4283,7 @@
    "config": "dense",
    "chunks": 115,
    "chunks_hash": "84b1ff1b35ce",
-   "median_ms": 35.3,
+   "median_ms": 15.7,
    "mean_ctx_words_top5": 251.6,
    "answerable": {
     "n": 42,
@@ -4816,7 +4816,7 @@
    "config": "sparse",
    "chunks": 115,
    "chunks_hash": "84b1ff1b35ce",
-   "median_ms": 0.5,
+   "median_ms": 0.3,
    "mean_ctx_words_top5": 258.2,
    "answerable": {
     "n": 42,
@@ -5349,7 +5349,7 @@
    "config": "hybrid",
    "chunks": 115,
    "chunks_hash": "84b1ff1b35ce",
-   "median_ms": 35.0,
+   "median_ms": 16.4,
    "mean_ctx_words_top5": 275.1,
    "answerable": {
     "n": 42,
@@ -5882,7 +5882,7 @@
    "config": "hybrid+rerank",
    "chunks": 115,
    "chunks_hash": "84b1ff1b35ce",
-   "median_ms": 798.9,
+   "median_ms": 394.0,
    "mean_ctx_words_top5": 265.0,
    "answerable": {
     "n": 42,
